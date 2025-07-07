@@ -1,2 +1,2 @@
-const smalls = -Number.MAX_VALUE;
+const smalls = -Infinity;
 const biggie = Infinity;
