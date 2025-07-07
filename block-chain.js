@@ -1,22 +1,4 @@
 /**
- * Simple string hashing function.
- * This function takes a string and returns a consistent, short hash string.
- * @param {string} str The string to hash.
- * @returns {string} The computed hash as a base-36 string.
- */
-function hashCode(str) {
-  let hash = 0;
-  if (str.length === 0) return '0';
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char; // eslint-disable-line no-bitwise
-    hash |= 0; // Convert to 32bit integer
-  }
-  // Convert to positive integer and then to base 36 string
-  return (hash >>> 0).toString(36); // eslint-disable-line no-bitwise
-}
-
-/**
  * Creates a new block in the blockchain.
  * Each block contains its index, a computed hash, the data it holds,
  * and a reference to the previous block. It also provides a `chain` method
@@ -43,6 +25,7 @@ function blockChain(data, prev) {
   // Compute the hash for the new block.
   // The hash is based on the new block's index, the previous block's hash,
   // and the stringified data of the new block.
+  // The hashCode function is assumed to be globally available.
   const hashInput = `${index}${previousBlock.hash}${stringifiedData}`;
   const hash = hashCode(hashInput);
 
