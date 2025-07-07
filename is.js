@@ -49,13 +49,15 @@ is.def = value => value !== undefined;
 is.arr = value => Array.isArray(value);
 
 /**
- * Checks if a value is a simple object or null.
- * This includes plain objects (`{}`) and `null`, but excludes arrays and functions.
+ * Checks if a value is a simple object or null objects.
+ * This includes plain objects (`{}`) and objects created with `Object.create(null)`,
+ * but explicitly excludes `null` itself, arrays, and functions.
  * @param {*} value - The value to check.
- * @returns {boolean} - True if the value is a simple object or null, false otherwise.
+ * @returns {boolean} - True if the value is a simple object (excluding null), false otherwise.
  */
 is.obj = value =>
-  typeof value === 'object' && // Covers objects, arrays, functions, and null
+  value !== null && // Explicitly exclude null
+  typeof value === 'object' && // Covers objects, arrays, functions
   !Array.isArray(value) &&    // Excludes arrays
   !(value instanceof Function); // Excludes functions
 
