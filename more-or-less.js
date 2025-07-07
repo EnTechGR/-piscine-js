@@ -11,5 +11,5 @@ function add(x, y) {
 }
 
 function sub(x,y) {
-    return y - x;   
+    return x - y;   
 }
