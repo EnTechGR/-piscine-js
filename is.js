@@ -1,5 +1,5 @@
-is.num     = value => typeof value === 'number' && !isNaN(value);
-is.nan     = value => typeof value === 'number' && isNaN(value);
+is.num     = value => typeof value === 'number' && !Number.isNaN(value);
+is.nan     = value => typeof value === 'number' && Number.isNaN(value);
 is.str     = value => typeof value === 'string';
 is.bool    = value => typeof value === 'boolean';
 is.undef   = value => value === undefined;
