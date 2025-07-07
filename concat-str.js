@@ -1,3 +1,3 @@
 function concatStr(x, y) {
-    return x + y;
+    return String(x) + String(y);
 }
