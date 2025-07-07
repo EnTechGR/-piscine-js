@@ -1,8 +1,8 @@
-const person = {
-  name: "Alice",
-  age: 30,
-  country: "US"
-};
+// const person = {
+//   name: "Alice",
+//   age: 30,
+//   country: "US"
+// };
 
 // Clone using shallow copy
 const clone1 = { ...person };
