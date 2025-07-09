@@ -7,15 +7,19 @@
  */
 function pyramid(ch, height) {
   let result = '';
+  const maxWidth = ch.length * (2 * height - 1);
 
   for (let i = 1; i <= height; i++) {
-    const spaces = ' '.repeat(height - i);
-    const chars = ch.repeat(i * 2 - 1);
-    result += spaces + chars;
+    const chars = ch.repeat(2 * i - 1);
+    const totalCharsWidth = chars.length;
+    const totalPadding = maxWidth - totalCharsWidth;
+    const leftPadding = ' '.repeat(totalPadding / 2);
+    result += leftPadding + chars;
     if (i !== height) {
-      result += '\n'; // Avoid adding newline after the last line
+      result += '\n';
     }
   }
 
   return result;
 }
+
