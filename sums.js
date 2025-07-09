@@ -1,11 +1,13 @@
 function sums(n) {
-  if (n === 0) return [];
+  if (n === 0 || n === 1) return [];
 
   const result = [];
 
   function backtrack(remaining, path, start) {
     if (remaining === 0) {
-      result.push([...path]);
+      if (path.length > 1) {
+        result.push([...path]);
+      }
       return;
     }
 
