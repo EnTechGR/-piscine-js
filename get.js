@@ -8,36 +8,23 @@
  * or any intermediate property is not an object.
  */
 function get(src, path) {
-  // Handle the edge case where the path is an empty string.
-  // In this scenario, the function should return the source object itself.
   if (path === '') {
     return src;
   }
 
-  // Split the path string into an array of individual keys.
-  // For example, 'nested.key' becomes ['nested', 'key'].
   const keys = path.split('.');
-
-  // Initialize the current value to the source object.
   let currentValue = src;
 
-  // Iterate through each key in the path.
   for (let i = 0; i < keys.length; i++) {
     const key = keys[i];
 
-    // Check if the currentValue is null or undefined. If so, we cannot traverse further.
-    // Also, check if the currentValue is not an object (e.g., a string, number, boolean).
-    // If it's not an object, we cannot access properties on it, so return undefined.
-    // Removed hasOwnProperty check to allow access to properties on the prototype chain (like 'toString').
-    if (currentValue === null || typeof currentValue !== 'object') {
+    // If currentValue is null or undefined, return undefined
+    if (currentValue == null) {
       return undefined;
     }
 
-    // Move to the next level in the object using the current key.
-    // This will correctly access properties, including those on the prototype chain.
     currentValue = currentValue[key];
   }
 
-  // After iterating through all keys, currentValue holds the desired value.
   return currentValue;
 }
