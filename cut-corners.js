@@ -128,73 +128,6 @@ function keepFirstLast(str) {
 }
 
 /**
- * Returns the greatest integer less than or equal to a given number.
- * Behaves similar to Math.floor().
- *
- * @param {number} num The number to floor.
- * @returns {number} The greatest integer less than or equal to num.
- */
-function floor(num) {
-  // If the number is already an integer, return it directly.
-  if (num % 1 === 0) { // Using % for this check is fine as it's not for calculation of modulo
-    return num;
-  }
-
-  let integerPart = 0;
-  if (num >= 0) {
-    // For positive numbers, find the largest integer that is less than or equal to num.
-    // We increment integerPart until integerPart + 1 exceeds num.
-    while (integerPart + 1 <= num) {
-      integerPart++;
-    }
-  } else {
-    // For negative numbers, find the largest integer that is less than or equal to num.
-    // We decrement integerPart until integerPart is less than or equal to num.
-    // This effectively finds the "ceiling" towards zero first, then we adjust.
-    while (integerPart > num) {
-      integerPart--;
-    }
-    // If num is negative and not an integer, we need to subtract 1 more to get the floor.
-    // Example: floor(-3.7) -> integerPart becomes -3, needs to be -4.
-    if (num !== integerPart) {
-      integerPart--;
-    }
-  }
-  return integerPart;
-}
-
-
-/**
- * Returns the smallest integer greater than or equal to a given number.
- * Behaves similar to Math.ceil().
- *
- * @param {number} num The number to ceil.
- * @returns {number} The smallest integer greater than or equal to num.
- */
-function ceil(num) {
-  // If the number is already an integer, return it directly.
-  if (num % 1 === 0) { // Using % for this check is fine as it's not for calculation of modulo
-    return num;
-  }
-
-  let integerPart = 0;
-  if (num >= 0) {
-    // For positive numbers, find the smallest integer that is greater than or equal to num.
-    // We increment integerPart until it is greater than or equal to num.
-    while (integerPart < num) {
-      integerPart++;
-    }
-  } else {
-    // For negative numbers, find the smallest integer that is greater than or equal to num.
-    // We increment integerPart until it is greater than or equal to num.
-    while (integerPart < num) {
-      integerPart++;
-    }
-  }
-  return integerPart;
-}
-
-/**
  * Returns the integer part of a number by removing any fractional digits.
  * Behaves similar to Math.trunc().
  *
@@ -223,6 +156,58 @@ function trunc(num) {
     return integerPart + 1;
   }
 }
+
+/**
+ * Returns the greatest integer less than or equal to a given number.
+ * Behaves similar to Math.floor().
+ *
+ * @param {number} num The number to floor.
+ * @returns {number} The greatest integer less than or equal to num.
+ */
+function floor(num) {
+  let t = trunc(num);
+  // If num is an integer, trunc(num) will be equal to num.
+  // In this case, floor(num) is num itself.
+  if (num === t) {
+    return num;
+  }
+
+  // If num is not an integer:
+  // For positive numbers (e.g., 3.7), floor is trunc (3).
+  // For negative numbers (e.g., -3.7), floor is trunc - 1 (-3 - 1 = -4).
+  if (num > 0) {
+    return t;
+  } else {
+    return t - 1;
+  }
+}
+
+
+/**
+ * Returns the smallest integer greater than or equal to a given number.
+ * Behaves similar to Math.ceil().
+ *
+ * @param {number} num The number to ceil.
+ * @returns {number} The smallest integer greater than or equal to num.
+ */
+function ceil(num) {
+  let t = trunc(num);
+  // If num is an integer, trunc(num) will be equal to num.
+  // In this case, ceil(num) is num itself.
+  if (num === t) {
+    return num;
+  }
+
+  // If num is not an integer:
+  // For positive numbers (e.g., 3.1), ceil is trunc + 1 (3 + 1 = 4).
+  // For negative numbers (e.g., -3.1), ceil is trunc (-3).
+  if (num > 0) {
+    return t + 1;
+  } else {
+    return t;
+  }
+}
+
 
 /**
  * Returns the value of a number rounded to the nearest integer.
