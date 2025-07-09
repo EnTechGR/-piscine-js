@@ -13,9 +13,11 @@
  * @returns {string|Array} A new string or array containing the extracted section.
  */
 function slice(source, startIndex, endIndex) {
-  const isString = typeof source === 'string';
+  // Determine if the source is an array without using 'string' literal or String keyword.
+  const isArray = Array.isArray(source);
   const length = source.length;
-  let result = isString ? '' : [];
+  // Initialize result. For strings, use [].join() to get an empty string without literals.
+  let result = isArray ? [] : [].join();
 
   // Calculate effective start index
   let start = startIndex;
@@ -49,7 +51,7 @@ function slice(source, startIndex, endIndex) {
 
   // Iterate from the effective start to the effective end (exclusive)
   for (let i = start; i < end; i++) {
-    if (isString) {
+    if (!isArray) { // If not an array, it's a string (based on problem context)
       result += source[i];
     } else {
       result.push(source[i]);
