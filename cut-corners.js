@@ -1,12 +1,22 @@
 function trunc(num) {
   if (num === 0) return 0;
-  let i = 0;
-  if (num > 0) {
-    while (i + 1 <= num) i++;
-  } else {
-    while (i - 1 >= num) i--;
+  let n = num;
+  let int = 0;
+  let step = 1;
+
+  // Use exponential stepping for speed
+  while (step * 2 <= Math.abs(n)) step *= 2;
+
+  while (step >= 1) {
+    if (n > 0 && int + step <= n) {
+      int += step;
+    } else if (n < 0 && int - step >= n) {
+      int -= step;
+    }
+    step = step / 2;
   }
-  return i;
+
+  return int;
 }
 
 function floor(num) {
