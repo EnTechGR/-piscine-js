@@ -137,26 +137,18 @@ function keepFirstLast(str) {
  * @returns {number} The integer part of the number.
  */
 function trunc(num) {
-  if (num === 0) {
-    return 0;
-  }
-
-  let integerPart = 0;
+  if (num === 0) return 0;
+  let int = 0;
   if (num > 0) {
-    // For positive numbers, repeatedly add 1 until we exceed the number.
-    // The previous value of integerPart is the truncated value.
-    while (integerPart <= num) {
-      integerPart++;
+    while (int + 1 <= num) {
+      int += 1;
     }
-    return integerPart - 1;
   } else {
-    // For negative numbers, repeatedly subtract 1 until we are less than the number.
-    // The previous value of integerPart is the truncated value (closer to zero).
-    while (integerPart >= num) {
-      integerPart--;
+    while (int - 1 >= num) {
+      int -= 1;
     }
-    return integerPart + 1;
   }
+  return int;
 }
 
 /**
@@ -167,23 +159,9 @@ function trunc(num) {
  * @returns {number} The greatest integer less than or equal to num.
  */
 function floor(num) {
-  let t = trunc(num);
-  // If num is an integer, trunc(num) will be equal to num.
-  // In this case, floor(num) is num itself.
-  if (num === t) {
-    return num;
-  }
-
-  // If num is not an integer:
-  // For positive numbers (e.g., 3.7), floor is trunc (3).
-  // For negative numbers (e.g., -3.7), floor is trunc - 1 (-3 - 1 = -4).
-  if (num > 0) {
-    return t;
-  } else {
-    return t - 1;
-  }
+  const t = trunc(num);
+  return num === t ? t : (num < 0 ? t - 1 : t);
 }
-
 
 /**
  * Returns the smallest integer greater than or equal to a given number.
@@ -193,23 +171,9 @@ function floor(num) {
  * @returns {number} The smallest integer greater than or equal to num.
  */
 function ceil(num) {
-  let t = trunc(num);
-  // If num is an integer, trunc(num) will be equal to num.
-  // In this case, ceil(num) is num itself.
-  if (num === t) {
-    return num;
-  }
-
-  // If num is not an integer:
-  // For positive numbers (e.g., 3.1), ceil is trunc + 1 (3 + 1 = 4).
-  // For negative numbers (e.g., -3.1), ceil is trunc (-3).
-  if (num > 0) {
-    return t + 1;
-  } else {
-    return t;
-  }
+  const t = trunc(num);
+  return num === t ? t : (num > 0 ? t + 1 : t);
 }
-
 
 /**
  * Returns the value of a number rounded to the nearest integer.
@@ -220,7 +184,5 @@ function ceil(num) {
  * @returns {number} The rounded integer.
  */
 function round(num) {
-  // Math.round(x) is equivalent to floor(x + 0.5) for all x.
-  // This handles both positive and negative numbers correctly, including .5 cases.
   return floor(num + 0.5);
 }
