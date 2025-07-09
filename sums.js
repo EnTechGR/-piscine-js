@@ -1,4 +1,6 @@
 function sums(n) {
+  if (n === 0) return [];
+
   const result = [];
 
   function backtrack(remaining, path, start) {
