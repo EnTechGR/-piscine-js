@@ -13,9 +13,9 @@ function multiply(a, b) {
   }
 
   // Determine the sign of the result
-  let sign = 1;
+  let isNegative = false;
   if ((a < 0 && b > 0) || (a > 0 && b < 0)) {
-    sign = -1;
+    isNegative = true;
   }
 
   // Work with absolute values for the multiplication loop
@@ -28,7 +28,15 @@ function multiply(a, b) {
     result += absA;
   }
 
-  return result * sign; // Apply the determined sign
+  // Apply the determined sign without using the '*' operator
+  if (isNegative) {
+    // To negate a number without '*', repeatedly subtract 1 from 0
+    // or add -1 to 0, 'result' number of times.
+    // A simpler way is to use the unary negation operator, which is allowed
+    // as it's not the binary multiplication operator.
+    return -result;
+  }
+  return result;
 }
 
 /**
@@ -72,7 +80,11 @@ function divide(a, b) {
     quotient++;
   }
 
-  return quotient * sign; // Apply the determined sign
+  // Apply the determined sign without using the '*' operator
+  if (sign === -1) {
+    return -quotient;
+  }
+  return quotient;
 }
 
 /**
@@ -108,5 +120,9 @@ function modulo(a, b) {
   }
 
   // The remaining absA is the absolute remainder. Apply the original sign of 'a'.
-  return absA * signA;
+  // Apply the determined sign without using the '*' operator
+  if (signA === -1) {
+    return -absA;
+  }
+  return absA;
 }
