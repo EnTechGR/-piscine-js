@@ -23,10 +23,12 @@ function getURL(dataSet) {
 function greedyQuery(dataSet) {
   // Regular expression to match http/https URLs with at least 3 query parameters.
   // - (https?:\/\/[^\s?#]+) : Matches the base URL (http/https, no space, no ?, no #)
-  // - (?:\?[^#&]+=[^#&]+) : Matches the first query parameter (e.g., ?key=value)
-  // - (?:&[^#&]+=[^#&]+){2,} : Matches at least two more query parameters (e.g., &key=value),
-  //                             making a total of at least 3.
-  const greedyRegex = /(https?:\/\/[^\s?#]+(?:\?[^#&]+=[^#&]+)(?:&[^#&]+=[^#&]+){2,})/g;
+  // - (?:\?[^#&\s]+=[^#&\s]+) : Matches the first query parameter (e.g., ?key=value).
+  //                             The [^#&\s]+ ensures keys/values don't consume spaces.
+  // - (?:&[^#&\s]+=[^#&\s]+){2,} : Matches at least two more query parameters (e.g., &key=value),
+  //                               making a total of at least 3.
+  //                               The [^#&\s]+ ensures keys/values don't consume spaces.
+  const greedyRegex = /(https?:\/\/[^\s?#]+(?:\?[^#&\s]+=[^#&\s]+)(?:&[^#&\s]+=[^#&\s]+){2,})/g;
   const matches = dataSet.match(greedyRegex);
   return matches || [];
 }
@@ -40,10 +42,12 @@ function greedyQuery(dataSet) {
 function notSoGreedy(dataSet) {
   // Regular expression to match http/https URLs with exactly 2 or 3 query parameters.
   // - (https?:\/\/[^\s?#]+) : Matches the base URL.
-  // - (?:\?[^#&]+=[^#&]+) : Matches the first query parameter.
-  // - (?:&[^#&]+=[^#&]+){1,2} : Matches 1 or 2 more query parameters,
+  // - (?:\?[^#&\s]+=[^#&\s]+) : Matches the first query parameter.
+  //                             The [^#&\s]+ ensures keys/values don't consume spaces.
+  // - (?:&[^#&\s]+=[^#&\s]+){1,2} : Matches 1 or 2 more query parameters,
   //                               making a total of 2 or 3.
-  const notSoGreedyRegex = /(https?:\/\/[^\s?#]+(?:\?[^#&]+=[^#&]+)(?:&[^#&]+=[^#&]+){1,2})/g;
+  //                               The [^#&\s]+ ensures keys/values don't consume spaces.
+  const notSoGreedyRegex = /(https?:\/\/[^\s?#]+(?:\?[^#&\s]+=[^#&\s]+)(?:&[^#&\s]+=[^#&\s]+){1,2})/g;
   const matches = dataSet.match(notSoGreedyRegex);
   return matches || [];
 }
