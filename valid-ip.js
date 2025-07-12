@@ -20,13 +20,16 @@ function findIP(text) {
     const validIPs = [];
     const seen = new Set(); // track full matches to prevent exact duplicates
 
-    const regex = /\b(\d{1,3}(?:\.\d{1,3}){3})(?::(\d+))?\b/g;
+    // More comprehensive regex to match IP addresses with optional ports
+    const regex = /(?:^|[^.\d])(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?::(\d{1,5}))?(?=[^.\d]|$)/g;
     let match;
 
     while ((match = regex.exec(text)) !== null) {
-        const [fullMatch, ipPart, portPart] = match;
+        const [, ipPart, portPart] = match;
 
         if (isValidIP(ipPart) && isValidPort(portPart)) {
+            const fullMatch = portPart ? `${ipPart}:${portPart}` : ipPart;
+            
             // Only add if we haven't seen this exact match before
             if (!seen.has(fullMatch)) {
                 validIPs.push(fullMatch);
