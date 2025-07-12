@@ -8,11 +8,12 @@
 function ionOut(str) {
     // Regular expression to find words ending with 'tion'.
     // \b ensures a word boundary at the start.
-    // (\w*) captures any word characters (letters, numbers, underscore) before 'tion'.
-    // 'tion' matches the literal sequence 'tion'.
-    // \b ensures a word boundary at the end of 'tion'.
+    // (\w*t) captures any word characters (letters, numbers, underscore) including the 't'
+    // that immediately precedes 'ion'. This ensures 't' is part of the captured group.
+    // 'ion' matches the literal sequence 'ion'.
+    // \b ensures a word boundary at the end of 'ion'.
     // The 'g' flag ensures that all matches are found, not just the first one.
-    const regex = /\b(\w*)tion\b/g;
+    const regex = /\b(\w*t)ion\b/g;
 
     // Array to store the results.
     const results = [];
@@ -23,7 +24,7 @@ function ionOut(str) {
     // or null if no more matches are found.
     while ((match = regex.exec(str)) !== null) {
         // match[1] contains the content of the first capturing group,
-        // which is the part of the word before 'tion'.
+        // which is the part of the word before 'ion' (including the 't').
         results.push(match[1]);
     }
 
