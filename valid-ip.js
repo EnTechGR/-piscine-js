@@ -6,8 +6,7 @@ function isValidOctet(octetStr) {
 
 function isValidIP(ipStr) {
     const parts = ipStr.split('.');
-    if (parts.length !== 4) return false;
-    return parts.every(isValidOctet);
+    return parts.length === 4 && parts.every(isValidOctet);
 }
 
 function isValidPort(portStr) {
@@ -19,16 +18,19 @@ function isValidPort(portStr) {
 
 function findIP(text) {
     const validIPs = [];
-    const ipPortRegex = /\b(\d{1,3}(?:\.\d{1,3}){3})(?::(\d+))?\b/g;
+    const seen = new Set();
 
+    const regex = /\b(\d{1,3}(?:\.\d{1,3}){3})(?::(\d+))?\b/g;
     let match;
-    while ((match = ipPortRegex.exec(text)) !== null) {
-        const fullMatch = match[0];
-        const ipPart = match[1];
-        const portPart = match[2];
+
+    while ((match = regex.exec(text)) !== null) {
+        const [fullMatch, ipPart, portPart] = match;
 
         if (isValidIP(ipPart) && isValidPort(portPart)) {
-            validIPs.push(fullMatch);
+            if (!seen.has(fullMatch)) {
+                validIPs.push(fullMatch);
+                seen.add(fullMatch);
+            }
         }
     }
 
