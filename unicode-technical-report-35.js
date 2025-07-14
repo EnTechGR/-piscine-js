@@ -1,10 +1,6 @@
 function format(date, pattern) {
   if (!(date instanceof Date)) throw new Error('Invalid Date');
 
-  const eras = {
-    AD: 'Anno Domini',
-  };
-
   const monthsFull = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December',
@@ -15,26 +11,28 @@ function format(date, pattern) {
   const daysFull = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const daysShort = daysFull.map(d => d.slice(0, 3));
 
-  // Helper to pad numbers
   const pad = (num, size = 2) => String(num).padStart(size, '0');
 
-  // Extract date components
-  const year = date.getFullYear();
-  const month = date.getMonth() + 1; // 1-based month
+  const rawYear = date.getFullYear();
+  const absYear = Math.abs(rawYear);
+  const isBC = rawYear <= 0;
+
+  const eraShort = isBC ? 'BC' : 'AD';
+  const eraLong = isBC ? 'Before Christ' : 'Anno Domini';
+
+  const month = date.getMonth() + 1;
   const day = date.getDate();
-  const dayOfWeek = date.getDay(); // 0=Sun ... 6=Sat
+  const dayOfWeek = date.getDay();
+
   const hour24 = date.getHours();
   const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
   const minute = date.getMinutes();
   const second = date.getSeconds();
   const ampm = hour24 < 12 ? 'AM' : 'PM';
-  const eraShort = 'AD'; // Assume AD for simplicity
-  const eraLong = eras[eraShort];
 
-  // Token replacements map, longest tokens first to avoid partial replacement
   const replacements = {
-    'yyyy': String(year).padStart(4, '0'),
-    'y': String(year),
+    'yyyy': pad(absYear, 4),
+    'y': String(absYear),
     'GGGG': eraLong,
     'G': eraShort,
     'MMMM': monthsFull[month - 1],
@@ -56,10 +54,10 @@ function format(date, pattern) {
     'a': ampm,
   };
 
-  // We need to replace tokens in pattern respecting longest first
-  // So build a regex from keys sorted by length descending
-  const tokenRegex = new RegExp(Object.keys(replacements).sort((a,b) => b.length - a.length).join('|'), 'g');
+  const tokenRegex = new RegExp(
+    Object.keys(replacements).sort((a, b) => b.length - a.length).join('|'),
+    'g'
+  );
 
-  // Replace tokens with values
   return pattern.replace(tokenRegex, (match) => replacements[match]);
 }
