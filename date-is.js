@@ -4,10 +4,8 @@
  * @returns {boolean} Returns false if the Date is invalid, otherwise true.
  */
 const isValid = (date) => {
-  // An invalid date's time is NaN.
-  // getTime() on an invalid date returns NaN, and NaN is the only
-  // value in JavaScript that is not equal to itself.
-  return date instanceof Date && !isNaN(date);
+  const d = new Date(date);
+  return d instanceof Date && !isNaN(d);
 };
 
 /**
