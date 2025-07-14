@@ -7,9 +7,17 @@
 const dayOfTheYear = (date) => {
   if (!(date instanceof Date)) return NaN;
 
-  const startOfYear = new Date(date.getFullYear(), 0, 1); // Jan 1 of the year
-  const diffMs = date - startOfYear; // milliseconds difference
+  const year = date.getFullYear();
+
+  // Create a date for January 1 of the same year at midnight UTC
+  const startOfYear = new Date(Date.UTC(year, 0, 1));
+
+  // Create a date for the input date at midnight UTC
+  const currentDate = new Date(Date.UTC(year, date.getMonth(), date.getDate()));
+
   const msPerDay = 1000 * 60 * 60 * 24;
+  const diffMs = currentDate - startOfYear;
 
   return Math.floor(diffMs / msPerDay) + 1;
 };
+
