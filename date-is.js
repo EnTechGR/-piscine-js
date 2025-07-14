@@ -1,11 +1,13 @@
 /**
- * Checks if a given value is a valid Date object.
- * @param {Date} date The date to validate.
- * @returns {boolean} Returns false if the Date is invalid, otherwise true.
+ * Checks if a given value can be converted into a valid Date.
+ * @param {*} date The value to validate.
+ * @returns {boolean} Returns true if the value is a valid date.
  */
 const isValid = (date) => {
-  return date instanceof Date && !isNaN(date.getTime());
+  const d = new Date(date);
+  return !isNaN(d.getTime());
 };
+
 
 /**
  * Checks if the first date is after the second date.
