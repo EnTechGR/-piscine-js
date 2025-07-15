@@ -37,10 +37,10 @@ const fahrenheitToCelsius = (arr) => {
 const trimTemp = (arr) => {
     // Use map to iterate over each object in the array
     return arr.map(obj => {
-        // Create a new object to avoid modifying the original
+        // Use the spread operator (...) to copy all existing properties from the original object
+        // Then, override the 'temperature' property with its trimmed version
         return {
-            city: obj.city,
-            // Remove all spaces from the temperature string using a regex
+            ...obj,
             temperature: obj.temperature.replace(/\s/g, '')
         };
     });
