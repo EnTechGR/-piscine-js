@@ -1,8 +1,9 @@
 // adder: accepts an array of numbers, and returns the sum as a number.
-const adder = (arr) => {
+// It can also accept an optional initial value.
+const adder = (arr, initialValue = 0) => {
     // Use reduce to sum all elements in the array.
-    // The initial value for the accumulator (sum) is 0.
-    return arr.reduce((sum, currentNumber) => sum + currentNumber, 0);
+    // The initial value for the accumulator (sum) is the provided initialValue, defaulting to 0.
+    return arr.reduce((sum, currentNumber) => sum + currentNumber, initialValue);
 };
 
 // sumOrMul: accepts an array of numbers and adds or multiplies its elements
