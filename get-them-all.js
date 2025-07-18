@@ -4,7 +4,7 @@ export const getArchitects = () => {
     const architects = Array.from(document.getElementsByTagName('a'));
 
     // Select all direct children of the <div> inside the <body>, which represent all people.
-    // Then filter out the architects (<a> tags) to get the non-architects (<span> tags).
+    // Then filter out the architects (<a> tags) to get the non-architects (<span> tags based on get-them-all.data.js).
     const allPeople = Array.from(document.querySelectorAll('body > div > *'));
     const nonArchitects = allPeople.filter(element => element.tagName !== 'A');
 
@@ -43,4 +43,4 @@ export const getBonannoPisano = () => {
     const remainingActiveClassicalArchitects = allActiveClassicalArchitects.filter(arch => arch.id !== 'BonannoPisano');
 
     return [bonannoPisano, remainingActiveClassicalArchitects];
-};  
+};
