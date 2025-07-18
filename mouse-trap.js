@@ -96,12 +96,8 @@ export function moveCircle() {
     document.addEventListener('mousemove', (event) => {
         if (!lastCircle || !boxRect) return;
 
-        const circleWidth = lastCircle.offsetWidth;
-        const circleHeight = lastCircle.offsetHeight;
+        const circleRadius = lastCircle.offsetWidth / 2;
 
-        const circleRadius = circleWidth / 2;
-
-        // Mouse position represents the circle center
         const centerX = event.clientX;
         const centerY = event.clientY;
 
@@ -109,25 +105,24 @@ export function moveCircle() {
         const targetY = centerY - circleRadius;
 
         if (lastCircle.dataset.isTrapped === 'false') {
+            // Move the circle to follow the mouse
             lastCircle.style.left = `${targetX}px`;
             lastCircle.style.top = `${targetY}px`;
 
-            const insideBox =
-                centerX > boxRect.left + circleRadius &&
-                centerX < boxRect.right - circleRadius &&
-                centerY > boxRect.top + circleRadius &&
-                centerY < boxRect.bottom - circleRadius;
+            // Check if the mouse + radius is fully inside the box (same logic as test)
+            const insideX = centerX > boxRect.left + circleRadius && centerX < boxRect.right - circleRadius;
+            const insideY = centerY > boxRect.top + circleRadius && centerY < boxRect.bottom - circleRadius;
 
-            if (insideBox) {
+            if (insideX && insideY) {
                 lastCircle.dataset.isTrapped = 'true';
                 lastCircle.style.background = 'var(--purple)';
             }
         } else {
-            // Constrain movement so circle stays inside box
+            // Constrain circle to stay inside the box
             const minX = boxRect.left + 1;
-            const maxX = boxRect.right - circleWidth - 1;
+            const maxX = boxRect.right - lastCircle.offsetWidth - 1;
             const minY = boxRect.top + 1;
-            const maxY = boxRect.bottom - circleHeight - 1;
+            const maxY = boxRect.bottom - lastCircle.offsetHeight - 1;
 
             const constrainedX = Math.max(minX, Math.min(targetX, maxX));
             const constrainedY = Math.max(minY, Math.min(targetY, maxY));
@@ -137,4 +132,3 @@ export function moveCircle() {
         }
     });
 }
-
