@@ -39,29 +39,10 @@ export const grid = () => {
 
   body.prepend(rangesDiv);
 
-  // Function to apply styles to all gossip cards
-  const applyStyles = () => {
-    const width = document.getElementById('width').value;
-    const fontSize = document.getElementById('fontSize').value;
-    const lightness = document.getElementById('background').value;
-
-    document.getElementById('widthValue').textContent = `${width}px`;
-    document.getElementById('fontSizeValue').textContent = `${fontSize}px`;
-    document.getElementById('backgroundValue').textContent = `${lightness}%`;
-
-    document.querySelectorAll('.gossip').forEach((card) => {
-      card.style.width = `${width}px`;
-      card.style.fontSize = `${fontSize}px`;
-      card.style.backgroundColor = `hsl(280, 50%, ${lightness}%)`;
-    });
-  };
-
-  // First gossip card is the form
-  const formGossip = document.createElement('div');
-  formGossip.classList.add('gossip');
+  // Create form container (not a gossip div!)
+  const formContainer = document.createElement('div');
 
   const form = document.createElement('form');
-
   const textarea = document.createElement('textarea');
   textarea.placeholder = 'Share your gossip here...';
 
@@ -71,35 +52,56 @@ export const grid = () => {
 
   form.appendChild(textarea);
   form.appendChild(button);
-  formGossip.appendChild(form);
-  body.appendChild(formGossip);
+  formContainer.appendChild(form);
+  body.appendChild(formContainer);
 
+  // Add gossip div container after form
+  const gossipContainer = document.createElement('div');
+  body.appendChild(gossipContainer);
+
+  // Add initial gossips
+  gossips.forEach((text) => {
+    const div = document.createElement('div');
+    div.classList.add('gossip');
+    div.textContent = text;
+    gossipContainer.appendChild(div);
+  });
+
+  // Function to apply styles
+  const applyStyles = () => {
+    const width = document.getElementById('width').value;
+    const fontSize = document.getElementById('fontSize').value;
+    const lightness = document.getElementById('background').value;
+
+    document.getElementById('widthValue').textContent = `${width}px`;
+    document.getElementById('fontSizeValue').textContent = `${fontSize}px`;
+    document.getElementById('backgroundValue').textContent = `${lightness}%`;
+
+    document.querySelectorAll('.gossip').forEach((el) => {
+      el.style.width = `${width}px`;
+      el.style.fontSize = `${fontSize}px`;
+      el.style.backgroundColor = `hsl(280, 50%, ${lightness}%)`;
+    });
+  };
+
+  // Form submission handler
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const text = textarea.value.trim();
-    if (text) {
-      const newCard = document.createElement('div');
-      newCard.classList.add('gossip');
-      newCard.textContent = text;
-      body.insertBefore(newCard, formGossip.nextSibling);
+    const value = textarea.value.trim();
+    if (value) {
+      const newGossip = document.createElement('div');
+      newGossip.classList.add('gossip');
+      newGossip.textContent = value;
+      gossipContainer.prepend(newGossip); // Prepend so it's the first gossip
       textarea.value = '';
       applyStyles();
     }
   });
 
-  // Render all existing gossips
-  gossips.forEach((text) => {
-    const card = document.createElement('div');
-    card.classList.add('gossip');
-    card.textContent = text;
-    body.appendChild(card);
-  });
-
-  // Add event listeners for sliders
+  // Range listeners
   document.getElementById('width').addEventListener('input', applyStyles);
   document.getElementById('fontSize').addEventListener('input', applyStyles);
   document.getElementById('background').addEventListener('input', applyStyles);
 
-  // Initial style application
   applyStyles();
 };
