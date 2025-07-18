@@ -22,31 +22,11 @@ export function explore() {
 
     places.forEach(place => {
         const section = document.createElement('section');
-        // Corrected image URL generation:
-        // Standardize names for image file lookup.
-        let imageName = place.name.toLowerCase();
-        // Specific replacements to match actual file names
-        imageName = imageName.replace(/, spain/g, ''); // Cordoba, Spain -> cordoba
-        imageName = imageName.replace(/, china/g, ''); // Yuanyang County, China -> yuanyang-county
-        imageName = imageName.replace(/, namibia/g, ''); // Namib Desert, Namibia -> namib-desert
-        imageName = imageName.replace(/, new-jersey, usa/g, ''); // Newark, New Jersey, USA -> newark
-        imageName = imageName.replace(/, japan/g, ''); // Nishinoshima Island, Japan -> nishinoshima-island, Mount Fuji, Japan -> mount-fuji
-        imageName = imageName.replace(/, the netherlands/g, ''); // Lisse, The Netherlands -> lisse
-        imageName = imageName.replace(/, iran/g, ''); // Shadegan Lagoon, Iran -> shadegan-lagoon
-        imageName = imageName.replace(/, morocco/g, ''); // Marrakesh, Morocco -> marrakesh
-        imageName = imageName.replace(/, chile/g, ''); // Los Caracoles Pass, Chile -> los-caracoles-pass
-        imageName = imageName.replace(/, arizona, usa/g, ''); // Tucson, Arizona, USA -> tucson
-        imageName = imageName.replace(/, niger/g, ''); // Arlit, Niger -> arlit
-        imageName = imageName.replace(/, nevada, usa/g, ''); // Black Rock Desert, Nevada, USA -> black-rock-desert
-        imageName = imageName.replace(/, utah, usa/g, ''); // Moab, Utah, USA -> moab
-        imageName = imageName.replace(/, brasil/g, ''); // Rio de Janeiro, Brasil -> rio-de-janeiro
-        imageName = imageName.replace(/, texas, usa/g, ''); // Killeen, Texas, USA -> killeen
-        imageName = imageName.replace(/, iceland/g, ''); // Skafta River, Iceland -> skafta-river
-        imageName = imageName.replace(/, georgia, usa/g, ''); // Atlanta, Georgia, USA -> atlanta
-        imageName = imageName.replace(/, california, usa/g, ''); // Georgetown, California, USA -> georgetown
-
-
-        imageName = imageName.replace(/ /g, '-'); // Replace spaces with hyphens
+        // Improved image URL generation:
+        // 1. Convert to lowercase.
+        // 2. Remove text after the first comma (e.g., ", Spain", ", New Jersey, USA").
+        // 3. Replace spaces with hyphens.
+        let imageName = place.name.toLowerCase().split(',')[0].trim().replace(/\s/g, '-');
 
         const imageUrl = `./where-do-we-go_images/${imageName}.jpg`;
         section.style.background = `url('${imageUrl}') no-repeat center center / cover`;
@@ -71,7 +51,7 @@ export function explore() {
         if (currentPlace) {
             locationLink.textContent = `${currentPlace.name}\n${currentPlace.coordinates}`;
             locationLink.style.color = currentPlace.color;
-            locationLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(currentPlace.coordinates)}`;
+            locationLink.href = `http://maps.google.com/maps?q=${encodeURIComponent(currentPlace.coordinates)}`;
         }
 
         if (window.scrollY > lastScrollY) {
