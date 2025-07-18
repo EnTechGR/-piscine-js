@@ -56,8 +56,13 @@ export function grid() {
       newCard.className = 'gossip'
       newCard.textContent = newGossip
       
-      // Insert after the form card
-      body.insertBefore(newCard, formCard.nextSibling)
+      // Insert as the first gossip card (after the form card)
+      const firstGossipCard = document.querySelector('.gossip:not(:first-child)')
+      if (firstGossipCard) {
+        body.insertBefore(newCard, firstGossipCard)
+      } else {
+        body.appendChild(newCard)
+      }
       
       // Apply current styles to new card
       updateStyles()
