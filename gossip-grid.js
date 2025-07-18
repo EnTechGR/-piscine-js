@@ -25,7 +25,6 @@ export function grid() {
   const formCard = document.createElement('div')
   formCard.className = 'gossip'
   
-  const form = document.createElement('form')
   const textarea = document.createElement('textarea')
   textarea.placeholder = 'Share your gossip...'
   
@@ -33,9 +32,8 @@ export function grid() {
   button.type = 'submit'
   button.textContent = 'Share gossip!'
   
-  form.appendChild(textarea)
-  form.appendChild(button)
-  formCard.appendChild(form)
+  formCard.appendChild(textarea)
+  formCard.appendChild(button)
   
   body.appendChild(formCard)
   
@@ -48,23 +46,17 @@ export function grid() {
   })
   
   // Handle form submission
-  form.addEventListener('submit', (e) => {
+  formCard.addEventListener('submit', (e) => {
     e.preventDefault()
     const newGossip = textarea.value.trim()
     if (newGossip) {
-      const newCard = document.createElement('div')
-      newCard.className = 'gossip'
-      newCard.textContent = newGossip
-      
-      // Insert as the first gossip card (after the form card)
-      const firstGossipCard = document.querySelector('.gossip:not(:first-child)')
-      if (firstGossipCard) {
-        body.insertBefore(newCard, firstGossipCard)
-      } else {
-        body.appendChild(newCard)
+      // Replace the first original gossip with the new one
+      const firstOriginalGossip = body.children[2] // Skip ranges and form
+      if (firstOriginalGossip && firstOriginalGossip.classList.contains('gossip')) {
+        firstOriginalGossip.textContent = newGossip
       }
       
-      // Apply current styles to new card
+      // Apply current styles
       updateStyles()
       
       // Clear form
