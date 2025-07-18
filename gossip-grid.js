@@ -45,12 +45,13 @@ export function grid() {
     body.appendChild(card)
   })
   
-  // Handle form submission
-  formCard.addEventListener('submit', (e) => {
+  // Handle button click
+  button.addEventListener('click', (e) => {
     e.preventDefault()
     const newGossip = textarea.value.trim()
     if (newGossip) {
-      // Replace the form card content with the new gossip
+      // Clear the form card and set new content
+      formCard.innerHTML = ''
       formCard.textContent = newGossip
       
       // Apply current styles
