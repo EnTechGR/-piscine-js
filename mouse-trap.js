@@ -119,27 +119,24 @@ export function moveCircle() {
             // Get the current bounding rectangle of the circle
             const circleRect = lastCircle.getBoundingClientRect();
 
-            // Check if the circle is entirely inside the box, considering the 1px border.
-            // The circle's left edge must be greater than the box's left edge + 1px border.
-            // The circle's right edge must be less than the box's right edge - 1px border.
-            // Similar logic applies to top and bottom edges.
+            // Check if the circle is entirely inside the box (outer boundaries),
+            // aligning with the test's expectation for color change.
             const isStrictlyInside =
-                circleRect.left > boxRect.left + 1 &&
-                circleRect.right < boxRect.right - 1 &&
-                circleRect.top > boxRect.top + 1 &&
-                circleRect.bottom < boxRect.bottom - 1;
+                circleRect.left > boxRect.left &&
+                circleRect.right < boxRect.right &&
+                circleRect.top > boxRect.top &&
+                circleRect.bottom < boxRect.bottom;
 
             if (isStrictlyInside) {
                 // If the circle is entirely inside the box, trap it
                 lastCircle.dataset.isTrapped = 'true';
                 // Change its background color to purple
-                // Changed from backgroundColor to background to match test expectations
                 lastCircle.style.background = 'var(--purple)';
             }
         } else {
             // If the circle is trapped, constrain its movement within the box
             // Calculate the minimum and maximum allowed coordinates for the circle's top-left corner
-            // These values account for the 1px border of the box.
+            // These values account for the 1px border of the box, ensuring it stays strictly inside the walls.
             const minX = boxRect.left + 1;
             const maxX = boxRect.right - circleWidth - 1;
             const minY = boxRect.top + 1;
