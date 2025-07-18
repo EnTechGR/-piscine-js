@@ -3,11 +3,11 @@ import { gossips } from './gossip-grid.data.js';
 export const grid = () => {
   const body = document.body;
 
-  // Create ranges div
+  // Create and prepend the range controls
   const rangesDiv = document.createElement('div');
   rangesDiv.classList.add('ranges');
 
-  // Width range input
+  // Width range
   const widthRange = document.createElement('div');
   widthRange.classList.add('range');
   widthRange.innerHTML = `
@@ -17,7 +17,7 @@ export const grid = () => {
   `;
   rangesDiv.appendChild(widthRange);
 
-  // Font size range input
+  // Font size range
   const fontSizeRange = document.createElement('div');
   fontSizeRange.classList.add('range');
   fontSizeRange.innerHTML = `
@@ -27,7 +27,7 @@ export const grid = () => {
   `;
   rangesDiv.appendChild(fontSizeRange);
 
-  // Background lightness range input
+  // Background lightness range
   const backgroundRange = document.createElement('div');
   backgroundRange.classList.add('range');
   backgroundRange.innerHTML = `
@@ -39,17 +39,29 @@ export const grid = () => {
 
   body.prepend(rangesDiv);
 
-  // First gossip div: just the label
-  const labelDiv = document.createElement('div');
-  labelDiv.classList.add('gossip');
-  labelDiv.textContent = 'Share gossip!';
-  body.appendChild(labelDiv);
+  // Function to apply styles to all gossip cards
+  const applyStyles = () => {
+    const width = document.getElementById('width').value;
+    const fontSize = document.getElementById('fontSize').value;
+    const lightness = document.getElementById('background').value;
 
-  // Form in a separate .gossip div
-  const formGossipDiv = document.createElement('div');
-  formGossipDiv.classList.add('gossip');
+    document.getElementById('widthValue').textContent = `${width}px`;
+    document.getElementById('fontSizeValue').textContent = `${fontSize}px`;
+    document.getElementById('backgroundValue').textContent = `${lightness}%`;
+
+    document.querySelectorAll('.gossip').forEach((card) => {
+      card.style.width = `${width}px`;
+      card.style.fontSize = `${fontSize}px`;
+      card.style.backgroundColor = `hsl(280, 50%, ${lightness}%)`;
+    });
+  };
+
+  // First gossip card is the form
+  const formGossip = document.createElement('div');
+  formGossip.classList.add('gossip');
 
   const form = document.createElement('form');
+
   const textarea = document.createElement('textarea');
   textarea.placeholder = 'Share your gossip here...';
 
@@ -59,53 +71,31 @@ export const grid = () => {
 
   form.appendChild(textarea);
   form.appendChild(button);
-  formGossipDiv.appendChild(form);
-  body.appendChild(formGossipDiv);
+  formGossip.appendChild(form);
+  body.appendChild(formGossip);
 
-  // Handle form submission
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const newGossipText = textarea.value.trim();
-    if (newGossipText) {
-      const newGossipDiv = document.createElement('div');
-      newGossipDiv.classList.add('gossip');
-      newGossipDiv.classList.add('fade-in');
-      newGossipDiv.textContent = newGossipText;
-      body.insertBefore(newGossipDiv, formGossipDiv.nextSibling);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = textarea.value.trim();
+    if (text) {
+      const newCard = document.createElement('div');
+      newCard.classList.add('gossip');
+      newCard.textContent = text;
+      body.insertBefore(newCard, formGossip.nextSibling);
       textarea.value = '';
       applyStyles();
     }
   });
 
-  // Display initial gossips
-  gossips.forEach((gossipText) => {
-    const gossipDiv = document.createElement('div');
-    gossipDiv.classList.add('gossip');
-    gossipDiv.textContent = gossipText;
-    body.appendChild(gossipDiv);
+  // Render all existing gossips
+  gossips.forEach((text) => {
+    const card = document.createElement('div');
+    card.classList.add('gossip');
+    card.textContent = text;
+    body.appendChild(card);
   });
 
-  // Get all gossip elements
-  const allGossips = () => document.querySelectorAll('.gossip');
-
-  // Style application function
-  const applyStyles = () => {
-    const width = document.getElementById('width').value;
-    const fontSize = document.getElementById('fontSize').value;
-    const backgroundLightness = document.getElementById('background').value;
-
-    document.getElementById('widthValue').textContent = `${width}px`;
-    document.getElementById('fontSizeValue').textContent = `${fontSize}px`;
-    document.getElementById('backgroundValue').textContent = `${backgroundLightness}%`;
-
-    allGossips().forEach((gossip) => {
-      gossip.style.width = `${width}px`;
-      gossip.style.fontSize = `${fontSize}px`;
-      gossip.style.backgroundColor = `hsl(280, 50%, ${backgroundLightness}%)`;
-    });
-  };
-
-  // Event listeners for sliders
+  // Add event listeners for sliders
   document.getElementById('width').addEventListener('input', applyStyles);
   document.getElementById('fontSize').addEventListener('input', applyStyles);
   document.getElementById('background').addEventListener('input', applyStyles);
