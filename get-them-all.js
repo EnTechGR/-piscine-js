@@ -1,27 +1,46 @@
+// get-them-all.js
 export const getArchitects = () => {
+    // Select all <a> tags, as per the problem description "the first array contains the architects, all corresponding to a <a> tag"
     const architects = Array.from(document.getElementsByTagName('a'));
+
+    // Select all direct children of the <div> inside the <body>, which represent all people.
+    // Then filter out the architects to get the non-architects.
     const allPeople = Array.from(document.querySelectorAll('body > div > *'));
     const nonArchitects = allPeople.filter(element => element.tagName !== 'A');
+
     return [architects, nonArchitects];
 };
 
 export const getClassical = () => {
-    const architects = Array.from(document.getElementsByTagName('a'));
-    const classicalArchitects = architects.filter(arch => arch.classList.contains('classical'));
-    const nonClassicalArchitects = architects.filter(arch => !arch.classList.contains('classical'));
+    // Get all elements with the class 'classical'. These are the classical architects.
+    const classicalArchitects = Array.from(document.getElementsByClassName('classical'));
+
+    // Get all architects (<a> tags) and then filter out the classical ones to get non-classical architects.
+    const allArchitects = Array.from(document.getElementsByTagName('a'));
+    const nonClassicalArchitects = allArchitects.filter(arch => !arch.classList.contains('classical'));
+
     return [classicalArchitects, nonClassicalArchitects];
 };
 
 export const getActive = () => {
+    // Get all elements that have both 'classical' and 'active' classes.
+    const activeClassicalArchitects = Array.from(document.querySelectorAll('.classical.active'));
+
+    // Get all classical architects and then filter out the active ones to get non-active classical architects.
     const classicalArchitects = Array.from(document.getElementsByClassName('classical'));
-    const activeClassicalArchitects = classicalArchitects.filter(arch => arch.classList.contains('active'));
     const nonActiveClassicalArchitects = classicalArchitects.filter(arch => !arch.classList.contains('active'));
+
     return [activeClassicalArchitects, nonActiveClassicalArchitects];
 };
 
 export const getBonannoPisano = () => {
+    // Get the element with the ID 'BonannoPisano'.
     const bonannoPisano = document.getElementById('BonannoPisano');
-    const activeClassicalArchitects = Array.from(document.getElementsByClassName('classical active'));
-    const remainingActiveClassicalArchitects = activeClassicalArchitects.filter(arch => arch.id !== 'BonannoPisano');
+
+    // Get all active classical architects (elements with both 'classical' and 'active' classes).
+    // Then filter out BonannoPisano to get the remaining ones.
+    const allActiveClassicalArchitects = Array.from(document.querySelectorAll('.classical.active'));
+    const remainingActiveClassicalArchitects = allActiveClassicalArchitects.filter(arch => arch.id !== 'BonannoPisano');
+
     return [bonannoPisano, remainingActiveClassicalArchitects];
 };
