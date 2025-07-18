@@ -29,26 +29,26 @@ export function setBox() {
     window.addEventListener('resize', () => {
         boxRect = boxElement.getBoundingClientRect();
         // If the last circle exists and is trapped, re-evaluate its position relative to the new box dimensions
-        if (lastCircle && lastCircle.dataset.isTrapped === 'true') {
-            // Recalculate and constrain the trapped circle's position
-            const circleWidth = lastCircle.offsetWidth;
-            const circleHeight = lastCircle.offsetHeight;
+        if (lastCircle.dataset.isTrapped === 'false') {
+    lastCircle.style.left = `${targetX}px`;
+    lastCircle.style.top = `${targetY}px`;
 
-            // Get the current position of the trapped circle
-            let currentLeft = parseFloat(lastCircle.style.left);
-            let currentTop = parseFloat(lastCircle.style.top);
+    const circleCenterX = event.clientX;
+    const circleCenterY = event.clientY;
+    const circleRadius = circleWidth / 2;
 
-            const minX = boxRect.left + 1; // +1 for the border
-            const maxX = boxRect.right - circleWidth - 1; // -1 for the border
-            const minY = boxRect.top + 1; // +1 for the border
-            const maxY = boxRect.bottom - circleHeight - 1; // -1 for the border
+    const isStrictlyInside =
+        circleCenterX - circleRadius > boxRect.left &&
+        circleCenterX + circleRadius < boxRect.right &&
+        circleCenterY - circleRadius > boxRect.top &&
+        circleCenterY + circleRadius < boxRect.bottom;
 
-            const newLeft = Math.max(minX, Math.min(currentLeft, maxX));
-            const newTop = Math.max(minY, Math.min(currentTop, maxY));
+    if (isStrictlyInside) {
+        lastCircle.dataset.isTrapped = 'true';
+        lastCircle.style.background = 'var(--purple)';
+    }
+}
 
-            lastCircle.style.left = `${newLeft}px`;
-            lastCircle.style.top = `${newTop}px`;
-        }
     });
 }
 
