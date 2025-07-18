@@ -39,13 +39,15 @@ export const grid = () => {
 
   body.prepend(rangesDiv);
 
-  // Create the first gossip div with form and exact textContent
+  // First gossip div: just the label
+  const labelDiv = document.createElement('div');
+  labelDiv.classList.add('gossip');
+  labelDiv.textContent = 'Share gossip!';
+  body.appendChild(labelDiv);
+
+  // Form in a separate .gossip div
   const formGossipDiv = document.createElement('div');
   formGossipDiv.classList.add('gossip');
-
-  // Add exact text node first to match the test
-  const labelText = document.createTextNode('Share gossip!');
-  formGossipDiv.appendChild(labelText);
 
   const form = document.createElement('form');
   const textarea = document.createElement('textarea');
@@ -67,7 +69,7 @@ export const grid = () => {
     if (newGossipText) {
       const newGossipDiv = document.createElement('div');
       newGossipDiv.classList.add('gossip');
-      newGossipDiv.classList.add('fade-in'); // Optional animation class
+      newGossipDiv.classList.add('fade-in');
       newGossipDiv.textContent = newGossipText;
       body.insertBefore(newGossipDiv, formGossipDiv.nextSibling);
       textarea.value = '';
@@ -75,7 +77,7 @@ export const grid = () => {
     }
   });
 
-  // Display existing gossips
+  // Display initial gossips
   gossips.forEach((gossipText) => {
     const gossipDiv = document.createElement('div');
     gossipDiv.classList.add('gossip');
@@ -83,10 +85,10 @@ export const grid = () => {
     body.appendChild(gossipDiv);
   });
 
-  // Function to get all gossip elements
+  // Get all gossip elements
   const allGossips = () => document.querySelectorAll('.gossip');
 
-  // Function to apply styles based on range inputs
+  // Style application function
   const applyStyles = () => {
     const width = document.getElementById('width').value;
     const fontSize = document.getElementById('fontSize').value;
@@ -103,7 +105,7 @@ export const grid = () => {
     });
   };
 
-  // Add event listeners for range inputs
+  // Event listeners for sliders
   document.getElementById('width').addEventListener('input', applyStyles);
   document.getElementById('fontSize').addEventListener('input', applyStyles);
   document.getElementById('background').addEventListener('input', applyStyles);
