@@ -1,107 +1,121 @@
-import { gossips } from './gossip-grid.data.js';
+import { gossips } from './gossip-grid.data.js'
 
-export const grid = () => {
-  const body = document.body;
-
-  // Create and prepend the range controls
-  const rangesDiv = document.createElement('div');
-  rangesDiv.classList.add('ranges');
-
-  // Width range
-  const widthRange = document.createElement('div');
-  widthRange.classList.add('range');
-  widthRange.innerHTML = `
-    <label for="width">Width</label>
-    <input type="range" id="width" min="200" max="800" value="250">
-    <span id="widthValue">250px</span>
-  `;
-  rangesDiv.appendChild(widthRange);
-
-  // Font size range
-  const fontSizeRange = document.createElement('div');
-  fontSizeRange.classList.add('range');
-  fontSizeRange.innerHTML = `
-    <label for="fontSize">Font Size</label>
-    <input type="range" id="fontSize" min="20" max="40" value="20">
-    <span id="fontSizeValue">20px</span>
-  `;
-  rangesDiv.appendChild(fontSizeRange);
-
-  // Background lightness range
-  const backgroundRange = document.createElement('div');
-  backgroundRange.classList.add('range');
-  backgroundRange.innerHTML = `
-    <label for="background">Background</label>
-    <input type="range" id="background" min="20" max="75" value="50">
-    <span id="backgroundValue">50%</span>
-  `;
-  rangesDiv.appendChild(backgroundRange);
-
-  body.prepend(rangesDiv);
-
-  // Create form container (not a gossip div!)
-  const formContainer = document.createElement('div');
-
-  const form = document.createElement('form');
-  const textarea = document.createElement('textarea');
-  textarea.placeholder = 'Share your gossip here...';
-
-  const button = document.createElement('button');
-  button.type = 'submit';
-  button.textContent = 'Share gossip!';
-
-  form.appendChild(textarea);
-  form.appendChild(button);
-  formContainer.appendChild(form);
-  body.appendChild(formContainer);
-
-  // Add gossip div container after form
-  const gossipContainer = document.createElement('div');
-  body.appendChild(gossipContainer);
-
-  // Add initial gossips
-  gossips.forEach((text) => {
-    const div = document.createElement('div');
-    div.classList.add('gossip');
-    div.textContent = text;
-    gossipContainer.appendChild(div);
-  });
-
-  // Function to apply styles
-  const applyStyles = () => {
-    const width = document.getElementById('width').value;
-    const fontSize = document.getElementById('fontSize').value;
-    const lightness = document.getElementById('background').value;
-
-    document.getElementById('widthValue').textContent = `${width}px`;
-    document.getElementById('fontSizeValue').textContent = `${fontSize}px`;
-    document.getElementById('backgroundValue').textContent = `${lightness}%`;
-
-    document.querySelectorAll('.gossip').forEach((el) => {
-      el.style.width = `${width}px`;
-      el.style.fontSize = `${fontSize}px`;
-      el.style.backgroundColor = `hsl(280, 50%, ${lightness}%)`;
-    });
-  };
-
-  // Form submission handler
+export function grid() {
+  const body = document.body
+  
+  // Create ranges container
+  const rangesDiv = document.createElement('div')
+  rangesDiv.className = 'ranges'
+  
+  // Create width range
+  const widthRange = createRange('width', 'Width', 200, 800, 250)
+  rangesDiv.appendChild(widthRange)
+  
+  // Create fontSize range  
+  const fontSizeRange = createRange('fontSize', 'Font Size', 20, 40, 20)
+  rangesDiv.appendChild(fontSizeRange)
+  
+  // Create background range
+  const backgroundRange = createRange('background', 'Background', 20, 75, 50)
+  rangesDiv.appendChild(backgroundRange)
+  
+  body.appendChild(rangesDiv)
+  
+  // Create form gossip card
+  const formCard = document.createElement('div')
+  formCard.className = 'gossip'
+  
+  const form = document.createElement('form')
+  const textarea = document.createElement('textarea')
+  textarea.placeholder = 'Share your gossip...'
+  
+  const button = document.createElement('button')
+  button.type = 'submit'
+  button.textContent = 'Share gossip!'
+  
+  form.appendChild(textarea)
+  form.appendChild(button)
+  formCard.appendChild(form)
+  
+  body.appendChild(formCard)
+  
+  // Create gossip cards
+  gossips.forEach(gossip => {
+    const card = document.createElement('div')
+    card.className = 'gossip'
+    card.textContent = gossip
+    body.appendChild(card)
+  })
+  
+  // Handle form submission
   form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const value = textarea.value.trim();
-    if (value) {
-      const newGossip = document.createElement('div');
-      newGossip.classList.add('gossip');
-      newGossip.textContent = value;
-      gossipContainer.prepend(newGossip); // Prepend so it's the first gossip
-      textarea.value = '';
-      applyStyles();
+    e.preventDefault()
+    const newGossip = textarea.value.trim()
+    if (newGossip) {
+      const newCard = document.createElement('div')
+      newCard.className = 'gossip'
+      newCard.textContent = newGossip
+      
+      // Insert after the form card
+      body.insertBefore(newCard, formCard.nextSibling)
+      
+      // Apply current styles to new card
+      updateStyles()
+      
+      // Clear form
+      textarea.value = ''
     }
-  });
-
-  // Range listeners
-  document.getElementById('width').addEventListener('input', applyStyles);
-  document.getElementById('fontSize').addEventListener('input', applyStyles);
-  document.getElementById('background').addEventListener('input', applyStyles);
-
-  applyStyles();
-};
+  })
+  
+  // Add event listeners to ranges
+  document.getElementById('width').addEventListener('input', updateStyles)
+  document.getElementById('fontSize').addEventListener('input', updateStyles)
+  document.getElementById('background').addEventListener('input', updateStyles)
+  
+  // Initial style update
+  updateStyles()
+  
+  function createRange(id, label, min, max, defaultValue) {
+    const rangeDiv = document.createElement('div')
+    rangeDiv.className = 'range'
+    
+    const labelEl = document.createElement('label')
+    labelEl.textContent = label
+    labelEl.htmlFor = id
+    
+    const input = document.createElement('input')
+    input.type = 'range'
+    input.id = id
+    input.min = min
+    input.max = max
+    input.value = defaultValue
+    
+    const span = document.createElement('span')
+    span.textContent = defaultValue
+    
+    // Update span when input changes
+    input.addEventListener('input', () => {
+      span.textContent = input.value
+    })
+    
+    rangeDiv.appendChild(labelEl)
+    rangeDiv.appendChild(input)
+    rangeDiv.appendChild(span)
+    
+    return rangeDiv
+  }
+  
+  function updateStyles() {
+    const width = document.getElementById('width').value
+    const fontSize = document.getElementById('fontSize').value
+    const background = document.getElementById('background').value
+    
+    const gossipCards = document.querySelectorAll('.gossip')
+    
+    gossipCards.forEach(card => {
+      card.style.width = `${width}px`
+      card.style.fontSize = `${fontSize}px`
+      card.style.background = `hsl(280, 50%, ${background}%)`
+    })
+  }
+}
