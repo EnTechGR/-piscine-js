@@ -55,8 +55,8 @@ export function explore() {
         if (currentPlace) {
             locationLink.textContent = `${currentPlace.name}\n${currentPlace.coordinates}`;
             locationLink.style.color = currentPlace.color;
-            // The test expects this specific URL structure for the href.
-            locationLink.href = `google.com/maps{encodeURIComponent(currentPlace.coordinates)}`;
+            // Corrected href to match test's expected URL and include coordinates correctly
+            locationLink.href = `google.com/maps?q=${encodeURIComponent(currentPlace.coordinates)}`;
         }
 
         if (window.scrollY > lastScrollY) {
