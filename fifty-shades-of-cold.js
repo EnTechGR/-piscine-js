@@ -41,22 +41,19 @@ export function generateColdShades() {
 }
 
 /**
- * Replaces the classes of all other <div> elements on the page with the class of the clicked shade.
- * This effectively changes the background color of all other divs to the chosen shade.
+ * Replaces the classes of all <div> elements on the page with the class of the clicked shade.
+ * This effectively changes the background color of all divs to the chosen shade.
  * @param {string} chosenShade - The name of the color (shade) of the clicked element.
  */
 export function choseShade(chosenShade) {
   const divs = [...document.querySelectorAll('div')]; // Get all div elements on the page
 
   divs.forEach(div => {
-    // Check if the current div is not the one that was clicked
-    if (div.textContent !== chosenShade) {
-      // Remove all existing classes from the div
-      while (div.classList.length > 0) {
-        div.classList.remove(div.classList[0]);
-      }
-      // Add the chosen shade's class to the div
-      div.classList.add(chosenShade);
+    // Remove all existing classes from the div
+    while (div.classList.length > 0) {
+      div.classList.remove(div.classList[0]);
     }
+    // Add the chosen shade's class to the div
+    div.classList.add(chosenShade);
   });
 }
