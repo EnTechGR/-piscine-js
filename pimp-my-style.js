@@ -1,40 +1,56 @@
 // Import the styles array from the data file.
 import { styles } from './pimp-my-style.data.js';
 
-// Get the button element from the DOM.
-// This assumes the button has the class 'button' and is the first one found.
-const button = document.querySelector('.button');
-
 // Initialize a counter to keep track of the current style index.
+// This variable needs to be outside the pimp function to maintain its state across multiple clicks.
 let styleIndex = 0;
 
-/**
- * The pimp function is triggered on each click on the page.
- * It alters the button's class by adding or removing styles from the 'styles' array.
- * It also toggles the 'unpimp' class based on whether classes are being added or removed.
- */
-export const pimp = () => {
-  // Check if we are currently adding classes.
-  if (styleIndex < styles.length) {
-    // If we are adding classes, ensure the 'unpimp' class is removed.
-    button.classList.remove('unpimp');
-    // Add the next style from the array to the button's class list.
-    button.classList.add(styles[styleIndex]);
-    // Increment the style index for the next click.
-    styleIndex++;
-  } else {
-    // If we have reached the end of the styles array, start removing classes.
-    // Toggle the 'unpimp' class on when removing classes.
-    button.classList.add('unpimp');
-    // Decrement the style index to get the last added style.
-    styleIndex--;
-    // Remove the last added style from the button's class list.
-    button.classList.remove(styles[styleIndex]);
+// A flag to indicate whether the function is currently in the "removing classes" phase.
+// This helps manage the adding and removing cycle.
+let removing = false;
 
-    // If all styles have been removed (styleIndex is 0),
-    // remove the 'unpimp' class and reset the index to start adding again.
+/**
+ * The pimp function is triggered on each click on the button.
+ * It dynamically alters the button's class list by adding styles in order,
+ * and then removing them in a LIFO (Last-In, First-Out) fashion.
+ * It also manages the 'unpimp' class based on the current phase (adding or removing).
+ *
+ * @param {Event} event - The event object provided by the event listener.
+ * We use event.currentTarget to reliably get the button element.
+ */
+export const pimp = (event) => {
+  // Get a direct reference to the button element that was clicked.
+  // This ensures we are always manipulating the correct DOM element.
+  const buttonElement = event.currentTarget;
+
+  // Check if we are currently in the phase of adding classes.
+  if (!removing) {
+    // If adding, ensure the 'unpimp' class is not present.
+    buttonElement.classList.remove('unpimp');
+
+    // Add the next style from the 'styles' array to the button's class list.
+    buttonElement.classList.add(styles[styleIndex]);
+    // Increment the index to point to the next style for the subsequent click.
+    styleIndex++;
+
+    // If all styles have been added (styleIndex equals the total number of styles),
+    // switch to the removing phase for the next click and add the 'unpimp' class.
+    if (styleIndex === styles.length) {
+      removing = true; // Set flag to true to indicate we are now in the removing phase.
+      buttonElement.classList.add('unpimp'); // Add 'unpimp' class as per example.
+    }
+  } else {
+    // We are in the phase of removing classes.
+    // Decrement the index to target the last added class for removal.
+    styleIndex--;
+    // Remove the style from the button's class list.
+    buttonElement.classList.remove(styles[styleIndex]);
+
+    // If all styles have been removed (styleIndex is back to 0),
+    // switch back to the adding phase for the next click and remove the 'unpimp' class.
     if (styleIndex === 0) {
-      button.classList.remove('unpimp');
+      removing = false; // Set flag to false to indicate we are back to the adding phase.
+      buttonElement.classList.remove('unpimp'); // Remove 'unpimp' class as per example.
     }
   }
 };
