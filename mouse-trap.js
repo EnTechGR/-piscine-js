@@ -1,6 +1,5 @@
-// Global variables to keep track of the last created circle, its trapped state, and the box element
+// Global variables to keep track of the last created circle and the box element
 let lastCircle = null;
-let isTrapped = false;
 let boxElement = null;
 let boxRect = null; // Stores the bounding rectangle of the box for efficient collision detection
 
@@ -29,15 +28,13 @@ export function setBox() {
     // Add a resize event listener to update boxRect if the window size changes
     window.addEventListener('resize', () => {
         boxRect = boxElement.getBoundingClientRect();
-        // If a circle is trapped, re-evaluate its position relative to the new box dimensions
-        if (lastCircle && isTrapped) {
+        // If the last circle exists and is trapped, re-evaluate its position relative to the new box dimensions
+        if (lastCircle && lastCircle.dataset.isTrapped === 'true') {
             // Recalculate and constrain the trapped circle's position
             const circleWidth = lastCircle.offsetWidth;
             const circleHeight = lastCircle.offsetHeight;
 
-            // Get the current mouse position (approximate, as mousemove might not fire on resize)
-            // For a trapped circle, we want it to stay within the box, not necessarily follow the mouse if the box shrinks.
-            // We'll just re-constrain its current position.
+            // Get the current position of the trapped circle
             let currentLeft = parseFloat(lastCircle.style.left);
             let currentTop = parseFloat(lastCircle.style.top);
 
@@ -63,17 +60,6 @@ export function setBox() {
 export function createCircle() {
     // Add a click event listener to the entire document
     document.addEventListener('click', (event) => {
-        // If a circle already exists and is trapped, we don't create a new one.
-        // The instructions imply only one circle is active at a time for movement/trapping.
-        if (lastCircle && isTrapped) {
-            return; // Do not create a new circle if the current one is trapped
-        }
-
-        // Remove the previous circle if it exists and wasn't trapped
-        if (lastCircle) {
-            lastCircle.remove();
-        }
-
         // Create a new div element for the circle
         const circle = document.createElement('div');
         // Add the 'circle' class for styling
@@ -82,6 +68,8 @@ export function createCircle() {
         circle.style.backgroundColor = 'white';
         // Set the position to absolute to allow precise positioning
         circle.style.position = 'absolute';
+        // Initialize the 'isTrapped' data attribute for this specific circle
+        circle.dataset.isTrapped = 'false';
 
         // Position the circle at the mouse click coordinates.
         // We subtract half of the circle's width/height (50px / 2 = 25px)
@@ -94,8 +82,6 @@ export function createCircle() {
 
         // Update the global lastCircle reference to the newly created circle
         lastCircle = circle;
-        // Reset the trapped status for the new circle
-        isTrapped = false;
     });
 }
 
@@ -123,7 +109,8 @@ export function moveCircle() {
         let targetX = event.clientX - circleWidth / 2;
         let targetY = event.clientY - circleHeight / 2;
 
-        if (!isTrapped) {
+        // Check the trapped status from the circle's data attribute
+        if (lastCircle.dataset.isTrapped === 'false') {
             // If the circle is not yet trapped, it follows the mouse freely
             lastCircle.style.left = `${targetX}px`;
             lastCircle.style.top = `${targetY}px`;
@@ -143,7 +130,7 @@ export function moveCircle() {
 
             if (isStrictlyInside) {
                 // If the circle is entirely inside the box, trap it
-                isTrapped = true;
+                lastCircle.dataset.isTrapped = 'true';
                 // Change its background color to purple
                 lastCircle.style.backgroundColor = 'var(--purple)';
             }
