@@ -65,7 +65,8 @@ export function createCircle() {
         // Add the 'circle' class for styling
         circle.classList.add('circle');
         // Set the background color to white as per instructions
-        circle.style.backgroundColor = 'white';
+        // Changed from backgroundColor to background to match test expectations
+        circle.style.background = 'white';
         // Set the position to absolute to allow precise positioning
         circle.style.position = 'absolute';
         // Initialize the 'isTrapped' data attribute for this specific circle
@@ -132,7 +133,8 @@ export function moveCircle() {
                 // If the circle is entirely inside the box, trap it
                 lastCircle.dataset.isTrapped = 'true';
                 // Change its background color to purple
-                lastCircle.style.backgroundColor = 'var(--purple)';
+                // Changed from backgroundColor to background to match test expectations
+                lastCircle.style.background = 'var(--purple)';
             }
         } else {
             // If the circle is trapped, constrain its movement within the box
