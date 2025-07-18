@@ -50,17 +50,11 @@ export function grid() {
     e.preventDefault()
     const newGossip = textarea.value.trim()
     if (newGossip) {
-      // Replace the first original gossip with the new one
-      const firstOriginalGossip = body.children[2] // Skip ranges and form
-      if (firstOriginalGossip && firstOriginalGossip.classList.contains('gossip')) {
-        firstOriginalGossip.textContent = newGossip
-      }
+      // Replace the form card content with the new gossip
+      formCard.textContent = newGossip
       
       // Apply current styles
       updateStyles()
-      
-      // Clear form
-      textarea.value = ''
     }
   })
   
