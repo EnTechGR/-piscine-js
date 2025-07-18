@@ -93,62 +93,48 @@ export function createCircle() {
  * Once trapped, it cannot escape the box.
  */
 export function moveCircle() {
-    // Add a mousemove event listener to the entire document
     document.addEventListener('mousemove', (event) => {
-        // Ensure there is a circle to move and the box exists
-        if (!lastCircle || !boxRect) {
-            return;
-        }
+        if (!lastCircle || !boxRect) return;
 
-        // Get the current dimensions of the circle.
-        // Assuming a fixed size of 50px as per CSS, but using offsetWidth/Height for robustness.
         const circleWidth = lastCircle.offsetWidth;
         const circleHeight = lastCircle.offsetHeight;
 
-        // Calculate the target position for the circle based on mouse coordinates,
-        // centering the circle on the cursor.
-        let targetX = event.clientX - circleWidth / 2;
-        let targetY = event.clientY - circleHeight / 2;
+        const circleRadius = circleWidth / 2;
 
-        // Check the trapped status from the circle's data attribute
+        // Mouse position represents the circle center
+        const centerX = event.clientX;
+        const centerY = event.clientY;
+
+        const targetX = centerX - circleRadius;
+        const targetY = centerY - circleRadius;
+
         if (lastCircle.dataset.isTrapped === 'false') {
-            // If the circle is not yet trapped, it follows the mouse freely
             lastCircle.style.left = `${targetX}px`;
             lastCircle.style.top = `${targetY}px`;
 
-            // Get the current bounding rectangle of the circle
-            const circleRect = lastCircle.getBoundingClientRect();
+            const insideBox =
+                centerX > boxRect.left + circleRadius &&
+                centerX < boxRect.right - circleRadius &&
+                centerY > boxRect.top + circleRadius &&
+                centerY < boxRect.bottom - circleRadius;
 
-            // Check if the circle is entirely inside the box (outer boundaries),
-            // aligning with the test's expectation for color change.
-            const isStrictlyInside =
-                circleRect.left > boxRect.left &&
-                circleRect.right < boxRect.right &&
-                circleRect.top > boxRect.top &&
-                circleRect.bottom < boxRect.bottom;
-
-            if (isStrictlyInside) {
-                // If the circle is entirely inside the box, trap it
+            if (insideBox) {
                 lastCircle.dataset.isTrapped = 'true';
-                // Change its background color to purple
                 lastCircle.style.background = 'var(--purple)';
             }
         } else {
-            // If the circle is trapped, constrain its movement within the box
-            // Calculate the minimum and maximum allowed coordinates for the circle's top-left corner
-            // These values account for the 1px border of the box, ensuring it stays strictly inside the walls.
+            // Constrain movement so circle stays inside box
             const minX = boxRect.left + 1;
             const maxX = boxRect.right - circleWidth - 1;
             const minY = boxRect.top + 1;
             const maxY = boxRect.bottom - circleHeight - 1;
 
-            // Constrain the targetX and targetY to stay within the box boundaries
             const constrainedX = Math.max(minX, Math.min(targetX, maxX));
             const constrainedY = Math.max(minY, Math.min(targetY, maxY));
 
-            // Update the circle's position with the constrained values
             lastCircle.style.left = `${constrainedX}px`;
             lastCircle.style.top = `${constrainedY}px`;
         }
     });
 }
+
