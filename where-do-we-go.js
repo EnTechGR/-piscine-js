@@ -23,54 +23,30 @@ export function explore() {
     places.forEach(place => {
         const section = document.createElement('section');
         // Corrected image URL generation:
-        // Replace commas and spaces with hyphens, and convert to lowercase.
-        // Then specifically handle the case for 'Skafta River, Iceland' to 'skafta-river.jpg'
-        // and 'Lisse, The Netherlands' to 'lisse.jpg' if needed based on the provided list.
-        let imageName = place.name.toLowerCase().replace(/, /g, '-').replace(/ /g, '-');
-        if (imageName.includes('skafta-river')) { // Specific fix for Skafta River
-            imageName = 'skafta-river';
-        } else if (imageName.includes('lisse--the-netherlands')) { // Specific fix for Lisse, The Netherlands
-            imageName = 'lisse';
-        } else if (imageName.includes('los-caracoles-pass--chile')) {
-            imageName = 'los-caracoles-pass';
-        } else if (imageName.includes('nishinoshima-island--japan')) {
-            imageName = 'nishinoshima-island';
-        } else if (imageName.includes('black-rock-desert--nevada--usa')) {
-            imageName = 'black-rock-desert';
-        } else if (imageName.includes('mount-fuji--japan')) {
-            imageName = 'mount-fuji';
-        } else if (imageName.includes('moab--utah--usa')) {
-            imageName = 'moab';
-        } else if (imageName.includes('rio-de-janeiro--brasil')) {
-            imageName = 'rio-de-janeiro';
-        } else if (imageName.includes('killeen--texas--usa')) {
-            imageName = 'killeen';
-        } else if (imageName.includes('almeria--spain')) {
-            imageName = 'almeria';
-        } else if (imageName.includes('atlanta--georgia--usa')) {
-            imageName = 'atlanta';
-        } else if (imageName.includes('georgetown-- California--usa')) {
-            imageName = 'georgetown';
-        } else if (imageName.includes('yuanyang-county--china')) {
-            imageName = 'yuanyang-county';
-        } else if (imageName.includes('namib-desert--namibia')) {
-            imageName = 'namib-desert';
-        } else if (imageName.includes('newark--new-jersey--usa')) {
-            imageName = 'newark';
-        } else if (imageName.includes('qinhuangdao--china')) {
-            imageName = 'qinhuangdao';
-        } else if (imageName.includes('marrakesh--morocco')) {
-            imageName = 'marrakesh';
-        } else if (imageName.includes('tucson--arizona--usa')) {
-            imageName = 'tucson';
-        } else if (imageName.includes('arlit--niger')) {
-            imageName = 'arlit';
-        } else if (imageName.includes('shadegan-lagoon--iran')) {
-            imageName = 'shadegan-lagoon';
-        }
-        else if (imageName.includes('cordoba--spain')) {
-            imageName = 'cordoba';
-        }
+        // Standardize names for image file lookup.
+        let imageName = place.name.toLowerCase();
+        // Specific replacements to match actual file names
+        imageName = imageName.replace(/, spain/g, ''); // Cordoba, Spain -> cordoba
+        imageName = imageName.replace(/, china/g, ''); // Yuanyang County, China -> yuanyang-county
+        imageName = imageName.replace(/, namibia/g, ''); // Namib Desert, Namibia -> namib-desert
+        imageName = imageName.replace(/, new-jersey, usa/g, ''); // Newark, New Jersey, USA -> newark
+        imageName = imageName.replace(/, japan/g, ''); // Nishinoshima Island, Japan -> nishinoshima-island, Mount Fuji, Japan -> mount-fuji
+        imageName = imageName.replace(/, the netherlands/g, ''); // Lisse, The Netherlands -> lisse
+        imageName = imageName.replace(/, iran/g, ''); // Shadegan Lagoon, Iran -> shadegan-lagoon
+        imageName = imageName.replace(/, morocco/g, ''); // Marrakesh, Morocco -> marrakesh
+        imageName = imageName.replace(/, chile/g, ''); // Los Caracoles Pass, Chile -> los-caracoles-pass
+        imageName = imageName.replace(/, arizona, usa/g, ''); // Tucson, Arizona, USA -> tucson
+        imageName = imageName.replace(/, niger/g, ''); // Arlit, Niger -> arlit
+        imageName = imageName.replace(/, nevada, usa/g, ''); // Black Rock Desert, Nevada, USA -> black-rock-desert
+        imageName = imageName.replace(/, utah, usa/g, ''); // Moab, Utah, USA -> moab
+        imageName = imageName.replace(/, brasil/g, ''); // Rio de Janeiro, Brasil -> rio-de-janeiro
+        imageName = imageName.replace(/, texas, usa/g, ''); // Killeen, Texas, USA -> killeen
+        imageName = imageName.replace(/, iceland/g, ''); // Skafta River, Iceland -> skafta-river
+        imageName = imageName.replace(/, georgia, usa/g, ''); // Atlanta, Georgia, USA -> atlanta
+        imageName = imageName.replace(/, california, usa/g, ''); // Georgetown, California, USA -> georgetown
+
+
+        imageName = imageName.replace(/ /g, '-'); // Replace spaces with hyphens
 
         const imageUrl = `./where-do-we-go_images/${imageName}.jpg`;
         section.style.background = `url('${imageUrl}') no-repeat center center / cover`;
