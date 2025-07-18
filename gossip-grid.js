@@ -42,12 +42,8 @@ export const grid = () => {
   // Create and append the form gossip card
   const formGossipDiv = document.createElement('div');
   formGossipDiv.classList.add('gossip');
-  formGossipDiv.innerHTML = `
-    <form>
-      <textarea placeholder="Share your gossip here..."></textarea>
-      <button type="submit">Share gossip!</button>
-    </form>
-  `;
+  // Changed innerHTML to be a single line to remove extra whitespace that affects textContent
+  formGossipDiv.innerHTML = '<form><textarea placeholder="Share your gossip here..."></textarea><button type="submit">Share gossip!</button></form>';
   body.appendChild(formGossipDiv);
 
   // Add event listener for form submission
