@@ -39,11 +39,13 @@ export const grid = () => {
 
   body.prepend(rangesDiv);
 
-  // Create and append the first gossip div (with form)
+  // Create the first gossip div with form and exact textContent
   const formGossipDiv = document.createElement('div');
   formGossipDiv.classList.add('gossip');
-  formGossipDiv.textContent = 'Share gossip!';
-  body.appendChild(formGossipDiv);
+
+  // Add exact text node first to match the test
+  const labelText = document.createTextNode('Share gossip!');
+  formGossipDiv.appendChild(labelText);
 
   const form = document.createElement('form');
   const textarea = document.createElement('textarea');
@@ -55,7 +57,8 @@ export const grid = () => {
 
   form.appendChild(textarea);
   form.appendChild(button);
-  body.appendChild(form); // Append form separately after the 'Share gossip!' div
+  formGossipDiv.appendChild(form);
+  body.appendChild(formGossipDiv);
 
   // Handle form submission
   form.addEventListener('submit', (event) => {
@@ -64,9 +67,9 @@ export const grid = () => {
     if (newGossipText) {
       const newGossipDiv = document.createElement('div');
       newGossipDiv.classList.add('gossip');
-      newGossipDiv.classList.add('fade-in'); // Optional: for animation
+      newGossipDiv.classList.add('fade-in'); // Optional animation class
       newGossipDiv.textContent = newGossipText;
-      body.insertBefore(newGossipDiv, form.nextSibling);
+      body.insertBefore(newGossipDiv, formGossipDiv.nextSibling);
       textarea.value = '';
       applyStyles();
     }
@@ -100,7 +103,7 @@ export const grid = () => {
     });
   };
 
-  // Add event listeners to range inputs
+  // Add event listeners for range inputs
   document.getElementById('width').addEventListener('input', applyStyles);
   document.getElementById('fontSize').addEventListener('input', applyStyles);
   document.getElementById('background').addEventListener('input', applyStyles);
