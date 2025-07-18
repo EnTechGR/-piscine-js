@@ -39,26 +39,36 @@ export const grid = () => {
 
   body.prepend(rangesDiv);
 
-  // Create and append the form gossip card
+  // Create and append the first gossip div (with form)
   const formGossipDiv = document.createElement('div');
   formGossipDiv.classList.add('gossip');
-  // Changed innerHTML to be a single line to remove extra whitespace that affects textContent
-  formGossipDiv.innerHTML = '<form><textarea placeholder="Share your gossip here..."></textarea><button type="submit">Share gossip!</button></form>';
+  formGossipDiv.textContent = 'Share gossip!';
   body.appendChild(formGossipDiv);
 
-  // Add event listener for form submission
-  formGossipDiv.querySelector('form').addEventListener('submit', (event) => {
+  const form = document.createElement('form');
+  const textarea = document.createElement('textarea');
+  textarea.placeholder = 'Share your gossip here...';
+
+  const button = document.createElement('button');
+  button.type = 'submit';
+  button.textContent = 'Share gossip!';
+
+  form.appendChild(textarea);
+  form.appendChild(button);
+  body.appendChild(form); // Append form separately after the 'Share gossip!' div
+
+  // Handle form submission
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const textarea = formGossipDiv.querySelector('textarea');
     const newGossipText = textarea.value.trim();
     if (newGossipText) {
       const newGossipDiv = document.createElement('div');
       newGossipDiv.classList.add('gossip');
-      newGossipDiv.classList.add('fade-in'); // Add fade-in animation
+      newGossipDiv.classList.add('fade-in'); // Optional: for animation
       newGossipDiv.textContent = newGossipText;
-      body.insertBefore(newGossipDiv, formGossipDiv.nextSibling); // Insert after the form
-      textarea.value = ''; // Clear the textarea
-      applyStyles(); // Apply current styles to the new gossip
+      body.insertBefore(newGossipDiv, form.nextSibling);
+      textarea.value = '';
+      applyStyles();
     }
   });
 
@@ -70,7 +80,7 @@ export const grid = () => {
     body.appendChild(gossipDiv);
   });
 
-  // Get all gossip elements
+  // Function to get all gossip elements
   const allGossips = () => document.querySelectorAll('.gossip');
 
   // Function to apply styles based on range inputs
@@ -90,11 +100,11 @@ export const grid = () => {
     });
   };
 
-  // Add event listeners for range inputs
+  // Add event listeners to range inputs
   document.getElementById('width').addEventListener('input', applyStyles);
   document.getElementById('fontSize').addEventListener('input', applyStyles);
   document.getElementById('background').addEventListener('input', applyStyles);
 
-  // Apply initial styles
+  // Initial style application
   applyStyles();
 };
