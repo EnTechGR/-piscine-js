@@ -24,7 +24,7 @@ function replica(target, ...sources) {
             // Ensure the property belongs to the object itself, not its prototype chain
             if (Object.prototype.hasOwnProperty.call(source, key)) {
                 const sourceValue = source[key];
-                const targetValue = target[key];
+                let targetValue = target[key]; // Use let for targetValue as it might be reassigned
 
                 // Handle specific built-in object types that should not be deeply merged
                 if (sourceValue instanceof RegExp || sourceValue instanceof Date) {
@@ -32,25 +32,36 @@ function replica(target, ...sources) {
                 }
                 // Deep copy for plain objects and arrays
                 else if (sourceValue !== null && typeof sourceValue === 'object') {
-                    if (Array.isArray(sourceValue)) {
-                        // If sourceValue is an array, deep copy its elements
-                        // Initialize target[key] as an array if it's not already
-                        target[key] = Array.isArray(targetValue) ? targetValue : [];
+                    // Check if the targetValue is fundamentally different in type from sourceValue
+                    // (e.g., target is array, source is object; or target is object, source is array)
+                    const targetIsArray = Array.isArray(targetValue);
+                    const sourceIsArray = Array.isArray(sourceValue);
+
+                    if (typeof targetValue !== 'object' || targetValue === null ||
+                        (sourceIsArray && !targetIsArray) || (!sourceIsArray && targetIsArray)) {
+                        // If types are fundamentally different or targetValue is not an object,
+                        // overwrite target[key] with a new object/array of the correct type.
+                        target[key] = sourceIsArray ? [] : {};
+                        // Update targetValue reference to the newly created object/array
+                        targetValue = target[key];
+                    }
+
+                    // Now, deep merge the sourceValue into the (potentially new) targetValue
+                    if (sourceIsArray) {
                         // Clear the target array to prevent old elements from persisting if source is shorter
-                        target[key].length = 0;
+                        targetValue.length = 0;
                         sourceValue.forEach((item, index) => {
                             if (item !== null && typeof item === 'object') {
                                 // Recursively call replica for nested objects/arrays within the array
-                                target[key][index] = replica(Array.isArray(item) ? [] : {}, item);
+                                targetValue[index] = replica(Array.isArray(item) ? [] : {}, item);
                             } else {
                                 // Primitive value in array, assign directly
-                                target[key][index] = item;
+                                targetValue[index] = item;
                             }
                         });
                     } else {
                         // If sourceValue is a plain object, recursively deep merge
-                        // Initialize target[key] as an object if it's not already
-                        target[key] = replica(targetValue, sourceValue);
+                        replica(targetValue, sourceValue);
                     }
                 } else {
                     // Primitive value, assign directly
