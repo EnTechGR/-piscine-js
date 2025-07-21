@@ -21,14 +21,23 @@ function neuron(data) {
       .replace(/_+$/, ''); // Remove trailing underscores
   }
 
+  // Define the separator string for responses
+  const responseSeparator = ' - Response:';
+
   // Iterate over each line of data
   data.forEach(line => {
     // Split the line into category and content (e.g., "Questions" and "what is ounces? - Response: ...")
-    const [categoryRaw, contentRaw] = line.split(':', 2).map(s => s.trim());
+    const categorySeparatorIndex = line.indexOf(':');
+    if (categorySeparatorIndex === -1) {
+      console.warn(`Skipping malformed line (no category separator): "${line}"`);
+      return;
+    }
+    const categoryRaw = line.substring(0, categorySeparatorIndex).trim();
+    const contentRaw = line.substring(categorySeparatorIndex + 1).trim();
 
     // If splitting fails or content is missing, skip this line
     if (!categoryRaw || !contentRaw) {
-      console.warn(`Skipping malformed line: "${line}"`);
+      console.warn(`Skipping malformed line (empty category or content): "${line}"`);
       return;
     }
 
@@ -40,14 +49,25 @@ function neuron(data) {
       output[categoryKey] = {};
     }
 
-    // Split the content into query/order and response
-    // Example: "what is ounces? - Response: Ounce, unit of weight..."
-    // Use a regex to handle potential variations in whitespace around '- Response:'
-    const parts = contentRaw.split(/\s*-\s*Response:\s*/, 2);
-    const queryOrOrderRaw = parts[0] ? parts[0].trim() : '';
-    const responseRaw = parts[1] ? parts[1].trim() : '';
+    // Split the content into query/order and response using indexOf and substring
+    const responseSeparatorIndex = contentRaw.indexOf(responseSeparator);
 
-    // If splitting fails or parts are missing, skip this line
+    let queryOrOrderRaw = '';
+    let responseRaw = '';
+
+    if (responseSeparatorIndex !== -1) {
+      // If the separator is found, extract query/order and response
+      queryOrOrderRaw = contentRaw.substring(0, responseSeparatorIndex).trim();
+      responseRaw = contentRaw.substring(responseSeparatorIndex + responseSeparator.length).trim();
+    } else {
+      // If the separator is not found, this line is considered malformed for content parsing.
+      // Treat the whole contentRaw as the query/order and set response as empty.
+      // This will cause the line to be skipped by the subsequent check.
+      queryOrOrderRaw = contentRaw.trim();
+      responseRaw = ''; // Explicitly empty if separator not found
+    }
+
+    // If splitting fails or parts are missing (e.g., response is empty), skip this line
     if (!queryOrOrderRaw || !responseRaw) {
       console.warn(`Skipping malformed content in line: "${line}"`);
       return;
@@ -60,7 +80,8 @@ function neuron(data) {
     if (!output[categoryKey][queryOrOrderKey]) {
       // If it doesn't exist, initialize it with the original query/order and an empty responses array
       output[categoryKey][queryOrOrderKey] = {
-        [categoryRaw.toLowerCase().slice(0, -1)]: queryOrOrderRaw, // 'question' or 'order'
+        // The key for the inner object's property (e.g., 'question' or 'order')
+        [categoryRaw.toLowerCase().slice(0, -1)]: queryOrOrderRaw,
         responses: []
       };
     }
