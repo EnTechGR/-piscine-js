@@ -39,7 +39,6 @@ const reduceEntries = (obj, reducer, initialValue) => {
   return Object.entries(obj).reduce(reducer, initialValue);
 };
 
-
 /**
  * Calculates the total calories of all items in a grocery cart.
  *
@@ -104,8 +103,8 @@ const cartTotal = (cart) => {
         // Iterate over each nutritional fact and calculate its amount for the given grams
         for (const nutrient in nutrition) {
           if (Object.prototype.hasOwnProperty.call(nutrition, nutrient)) {
-            // Round each nutrient value to one decimal place for consistency
-            calculatedNutrition[nutrient] = parseFloat(((nutrition[nutrient] / 100) * grams).toFixed(1));
+            // Removed rounding to one decimal place to match test expectations
+            calculatedNutrition[nutrient] = (nutrition[nutrient] / 100) * grams;
           }
         }
       }
