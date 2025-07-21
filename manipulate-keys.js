@@ -36,6 +36,7 @@ function mapKeys(obj, mapper) {
   }
   return newObj;
 }
+
 /**
  * Reduces the keys of an object to a single value.
  * Applies a reducer function against an accumulator and each key (from left to right)
@@ -44,20 +45,18 @@ function mapKeys(obj, mapper) {
  * @param {object} obj The object whose keys are to be reduced.
  * @param {function(any, string, number, string[]): any} reducer A function to execute on each key in the object.
  * It takes four arguments: accumulator, current key, current index, and the array of keys.
- * @param {any} [initialValue] The initial value of the accumulator.
+ * @param {any} [initialValue] The initial value of the accumulator. If not provided,
+ * the first key will be used as the initial accumulator value.
  * @returns {any} The single value that results from the reduction.
  */
 function reduceKeys(obj, reducer, initialValue) {
   const keys = Object.keys(obj);
-
   // If an initial value is provided, use it.
-  // Otherwise, if the keys array is empty, throw an error (standard reduce behavior).
+  // Otherwise, if the keys array is empty, reduce will throw a TypeError (standard reduce behavior).
   // If no initial value and keys array is not empty, start with the first key.
   if (initialValue !== undefined) {
     return keys.reduce(reducer, initialValue);
   } else {
-    // This correctly handles the case where initialValue is not provided,
-    // mimicking Array.prototype.reduce's behavior.
     return keys.reduce(reducer);
   }
 }
