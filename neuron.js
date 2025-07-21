@@ -42,7 +42,10 @@ function neuron(data) {
 
     // Split the content into query/order and response
     // Example: "what is ounces? - Response: Ounce, unit of weight..."
-    const [queryOrOrderRaw, responseRaw] = contentRaw.split(' - Response:', 2).map(s => s.trim());
+    // Use a regex to handle potential variations in whitespace around '- Response:'
+    const parts = contentRaw.split(/\s*-\s*Response:\s*/, 2);
+    const queryOrOrderRaw = parts[0] ? parts[0].trim() : '';
+    const responseRaw = parts[1] ? parts[1].trim() : '';
 
     // If splitting fails or parts are missing, skip this line
     if (!queryOrOrderRaw || !responseRaw) {
