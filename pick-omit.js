@@ -39,7 +39,7 @@ function omit(obj, keys) {
   for (const key in obj) {
     // Check if the key is a direct property of the object (not from prototype chain)
     // and if it's not in the set of keys to omit
-    if (Object.prototype.hasOwnProperty.call(obj, key) && !keysToOomit.has(key)) {
+    if (Object.prototype.hasOwnProperty.call(obj, key) && !keysToOmit.has(key)) { // Corrected: keysToOomit -> keysToOmit
       newObj[key] = obj[key];
     }
   }
