@@ -103,8 +103,9 @@ const cartTotal = (cart) => {
         // Iterate over each nutritional fact and calculate its amount for the given grams
         for (const nutrient in nutrition) {
           if (Object.prototype.hasOwnProperty.call(nutrition, nutrient)) {
-            // Removed rounding to one decimal place to match test expectations
-            calculatedNutrition[nutrient] = (nutrition[nutrient] / 100) * grams;
+            // Round each nutrient value to three decimal places and parse to float
+            const value = (nutrition[nutrient] / 100) * grams;
+            calculatedNutrition[nutrient] = parseFloat(value.toFixed(3));
           }
         }
       }
