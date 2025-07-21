@@ -59,26 +59,33 @@ const filterCurry = (predicateFn) => (obj) => {
  * reduceScore: Returns the total score of the people who use the force.
  * This function can have one additional parameter.
  * If `scoreParam` is a string (e.g., 'pilotingScore', 'shootingScore'), it sums that specific score type.
- * If `scoreParam` is not a string (e.g., 0), it sums both pilotingScore and shootingScore.
+ * If `scoreParam` is a number, it uses that number as the initial accumulator value
+ * and sums both pilotingScore and shootingScore for force users.
  *
  * @param {object} personnel The personnel object.
- * @param {string|any} scoreParam The type of score to sum (e.g., 'pilotingScore', 'shootingScore') or a flag to sum all scores.
+ * @param {string|number} scoreParam The type of score to sum (e.g., 'pilotingScore', 'shootingScore')
+ * or the initial value for the reduction.
  * @returns {number} The total score.
  */
 const reduceScore = (personnel, scoreParam = 'shootingScore') => {
   // First, filter for force users
   const forceUsers = filterCurry(([k, v]) => v.isForceUser)(personnel);
 
-  // Then, reduce their scores
-  const totalScore = reduceCurry((acc, [k, v]) => {
-    if (typeof scoreParam === 'string') {
-      // If scoreParam is a string, sum that specific score type
-      return acc + v[scoreParam];
-    } else {
-      // If scoreParam is not a string (e.g., 0 from the test), sum both scores
-      return acc + v.pilotingScore + v.shootingScore;
-    }
-  })(forceUsers, 0);
+  let initialValueForReduction;
+  let reducerFunction;
+
+  if (typeof scoreParam === 'string') {
+    // If scoreParam is a string, it's the scoreType, and initial value is 0
+    initialValueForReduction = 0;
+    reducerFunction = (acc, [k, v]) => acc + v[scoreParam];
+  } else {
+    // If scoreParam is a number, it's the initialValue, and we sum both scores
+    initialValueForReduction = scoreParam; // Use the provided number as initial value
+    reducerFunction = (acc, [k, v]) => acc + v.pilotingScore + v.shootingScore;
+  }
+
+  // Then, reduce their scores using the determined reducer function and initial value
+  const totalScore = reduceCurry(reducerFunction)(forceUsers, initialValueForReduction);
 
   return totalScore;
 };
@@ -106,4 +113,3 @@ const mapAverage = (personnel) => {
     return [k, { ...v, averageScore }]; // Return the original key and a new object with averageScore
   })(personnel);
 };
-
