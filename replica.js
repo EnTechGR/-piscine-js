@@ -26,8 +26,12 @@ function replica(target, ...sources) {
                 const sourceValue = source[key];
                 const targetValue = target[key];
 
-                // Deep copy for objects and arrays
-                if (sourceValue !== null && typeof sourceValue === 'object') {
+                // Handle specific built-in object types that should not be deeply merged
+                if (sourceValue instanceof RegExp || sourceValue instanceof Date) {
+                    target[key] = sourceValue; // Assign directly
+                }
+                // Deep copy for plain objects and arrays
+                else if (sourceValue !== null && typeof sourceValue === 'object') {
                     if (Array.isArray(sourceValue)) {
                         // If sourceValue is an array, deep copy its elements
                         // Initialize target[key] as an array if it's not already
