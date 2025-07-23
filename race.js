@@ -45,29 +45,24 @@ function race(promises) {
 /**
  * Takes an array of promises or values and a count number.
  * It should return a Promise that resolves with an array containing the first 'count' resolved values.
- * If the input array is empty, it returns a promise resolving to an empty array [].
- * If 'count' is 0, it returns a promise resolving to undefined.
+ * If the input array is empty or 'count' is 0 or less, it returns a promise resolving to an empty array [].
  * Rejections are ignored for the purpose of counting resolved values.
  *
  * @param {Array<Promise<any>|any>} promises - An array of Promises or values.
  * @param {number} count - The number of resolved values to return.
- * @returns {Promise<Array<any>|undefined>} A Promise that resolves with an array of the first 'count' resolved values, or undefined.
+ * @returns {Promise<Array<any>>} A Promise that resolves with an array of the first 'count' resolved values.
  */
 function some(promises, count) {
-  // Handle edge cases: empty array or count is 0.
-  if (!promises || promises.length === 0) {
-    // If the promises array is empty, return an empty array as per the test expectation.
+  // Handle edge cases: empty array or count is 0 or less.
+  // Both test #6 and test #7 expect an empty array in these scenarios.
+  if (!promises || promises.length === 0 || count <= 0) {
     return Promise.resolve([]);
   }
 
-  if (count === 0) {
-    // If count is 0, return undefined as per the original instruction.
-    return Promise.resolve(undefined);
-  }
-
   // Ensure count is a positive integer.
-  if (count < 0 || !Number.isInteger(count)) {
-    return Promise.reject(new TypeError("Count must be a non-negative integer."));
+  // We've already handled count <= 0, so now we only need to check for non-integers.
+  if (!Number.isInteger(count)) {
+    return Promise.reject(new TypeError("Count must be an integer."));
   }
 
   return new Promise((resolve, reject) => {
@@ -75,37 +70,31 @@ function some(promises, count) {
     let settledCount = 0; // To track how many promises have settled (resolved or rejected)
     const totalPromises = promises.length;
 
-    // If count is greater than the total number of promises,
-    // we can only resolve with all successfully resolved promises.
+    // The number of resolved values we are aiming to collect.
+    // It's the minimum of the requested count and the total number of available promises.
     const targetCount = Math.min(count, totalPromises);
 
-    // If targetCount is 0 (e.g., promises array is not empty but count is 0, already handled above),
-    // or if no promises are actually going to be processed (e.g., all reject),
-    // we need to ensure the promise eventually resolves.
-    if (targetCount === 0) {
-        return resolve(undefined); // This case should be covered by count === 0 check above, but as a safeguard.
-    }
-
     // Iterate over each promise in the input array.
-    promises.forEach((p, index) => {
-      // Ensure each item is a promise.
+    promises.forEach((p) => {
+      // Ensure each item is a promise, resolving direct values.
       Promise.resolve(p)
         .then(value => {
-          // Only add the value if we still need more resolved values.
+          // If we haven't collected enough resolved values yet, add this one.
           if (resolvedValues.length < targetCount) {
             resolvedValues.push(value);
           }
 
-          // Increment the settled count.
+          // Increment the count of promises that have settled (resolved or rejected).
           settledCount++;
 
-          // If we have collected enough resolved values, or all promises have settled,
-          // resolve the main promise.
+          // If we have collected the target number of resolved values,
+          // or if all promises have settled (regardless of resolution/rejection),
+          // resolve the main promise with the collected values.
           if (resolvedValues.length === targetCount || settledCount === totalPromises) {
             resolve(resolvedValues);
           }
         })
-        .catch(reason => {
+        .catch(() => {
           // Ignore rejections for the purpose of collecting 'count' resolved values.
           // Just increment the settled count.
           settledCount++;
