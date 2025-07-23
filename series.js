@@ -1,10 +1,12 @@
 /**
  * Executes an array of asynchronous functions in series,
  * returning their results in order.
+ * If any function throws an error, the series will stop and the
+ * promise returned by `series` will reject with that error.
  *
  * @param {Array<Function>} asyncFunctions - An array of asynchronous functions.
  * @returns {Promise<Array<any>>} A promise that resolves with an array of results
- * from each function, in the order of execution.
+ * from each function, in the order of execution, or rejects if any function fails.
  */
 async function series(asyncFunctions) {
     const results = []; // Array to store the results of each async function
@@ -17,13 +19,10 @@ async function series(asyncFunctions) {
             const result = await func();
             results.push(result); // Add the result to our results array
         } catch (error) {
-            // Log any errors that occur during the execution of a function
-            console.error("Error during async function execution:", error);
-            // Depending on requirements, you might want to throw the error,
-            // push an error object, or continue. Here, we'll push null for simplicity
-            // or re-throw if the series should stop on error.
-            // For this example, we'll just log and continue, pushing null.
-            results.push(null);
+            // If an error occurs, log it and re-throw it to stop the series
+            // and reject the main promise returned by `series`.
+            console.error("Error during async function execution. Series stopped:", error);
+            throw error; // Re-throw the error to propagate it
         }
     }
     return results; // Return the array of results
@@ -78,7 +77,10 @@ const functionsToExecute = [
     asyncFunc1,
     asyncFunc2,
     asyncFunc3,
-    // asyncFuncWithError // Uncomment to test error handling
+    // Uncomment the line below to test error handling.
+    // When uncommented, the series will stop after asyncFunc1 completes,
+    // and the .catch block will be executed with the error from asyncFuncWithError.
+    // asyncFuncWithError
 ];
 
 // Execute the series function and log the results
@@ -90,3 +92,26 @@ series(functionsToExecute)
     .catch(error => {
         console.error("Series execution failed:", error);
     });
+
+// --- Example to specifically test the error propagation as per your query ---
+console.log("\nStarting series execution with an error-throwing function...");
+series([
+    async () => {
+        console.log("Test Error Func: Function 1 started");
+        return 1;
+    },
+    async () => {
+        console.log("Test Error Func: Function 2 (error-throwing) started");
+        throw new Error('oops');
+    },
+    async () => {
+        console.log("Test Error Func: Function 3 (should not run) started");
+        return 3;
+    }
+])
+.then(results => {
+    console.log("Test Error Func: Unexpected success:", results);
+})
+.catch(error => {
+    console.error("Test Error Func: Series caught error as expected:", error.message);
+});
