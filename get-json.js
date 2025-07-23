@@ -9,9 +9,13 @@
  * property is present in the JSON response.
  */
 async function getJSON(path, params) {
-  // Construct the URL with query parameters
-  // Use URL and URLSearchParams for robust URL construction and encoding.
-  const url = new URL(path, window.location.origin); // Use window.location.origin for a base URL
+  // Construct the URL with query parameters.
+  // Using 'path' directly allows for relative paths to be handled correctly
+  // by the URLSearchParams, especially in environments where window.location.origin
+  // might not be defined (e.g., Node.js test environments).
+  const url = new URL(path, 'http://localhost'); // Provide a dummy base URL for the URL constructor if path is relative.
+                                              // The important part for the tests is the searchParams.
+
   if (params) {
     // Append parameters if they exist
     for (const key in params) {
@@ -23,7 +27,7 @@ async function getJSON(path, params) {
 
   try {
     // Perform the fetch request
-    const response = await fetch(url.toString());
+    const response = await fetch(url.pathname + url.search); // Use pathname and search to get the relative URL string
 
     // Check if the HTTP response status is OK (2xx)
     if (!response.ok) {
