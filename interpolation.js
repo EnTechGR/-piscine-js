@@ -1,13 +1,19 @@
 export const interpolation = ({ step, start, end, callback, duration }) => {
-  const delay = duration / step;
   const delta = (end - start) / step;
+  const delay = duration / step;
 
-  for (let i = 0; i < step; i++) {
+  let i = 0;
+
+  const schedule = () => {
+    if (i >= step) return;
+
     const x = start + delta * i;
     const y = ((i + 1) / step) * duration;
+    callback([x, y]);
 
-    setTimeout(() => {
-      callback([x, y]);
-    }, delay * i);
-  }
+    i++;
+    setTimeout(schedule, delay);
+  };
+
+  schedule();
 };
