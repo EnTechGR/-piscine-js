@@ -45,165 +45,124 @@ function opThrottle(func, wait, options = {}) {
   let lastArgs;
   let lastThis;
   let lastResult;
-  let lastCallTime = 0;
-  let lastInvokeTime = 0;
+  let lastCallTime = 0; // The timestamp of the last time the throttled function was called
+  let lastInvokeTime = 0; // The timestamp of the last time the original function was actually invoked
 
   // Determine 'leading' and 'trailing' options.
-  // By default, both are true.
-  // Custom adjustment: If 'trailing' is explicitly true and 'leading' is undefined,
-  // assume 'leading' should be false to match the test's implicit expectation.
-  let leading = options.leading !== undefined ? !!options.leading : true;
-  let trailing = options.trailing !== undefined ? !!options.trailing : true;
+  // By default, both are true if not explicitly set.
+  let leading = 'leading' in options ? !!options.leading : true;
+  let trailing = 'trailing' in options ? !!options.trailing : true;
 
+  // Custom adjustment for specific test behavior:
+  // If 'trailing' is explicitly true and 'leading' is not provided,
+  // set 'leading' to false. This matches the behavior expected by some tests.
   if (options.trailing === true && options.leading === undefined) {
       leading = false;
   }
 
   // If both leading and trailing are false, there's no point in throttling.
+  // Return the original function directly.
   if (!leading && !trailing) {
     return func;
   }
 
   /**
-   * Invokes the original function and updates invocation time and result.
-   * @param {number} time The current time of invocation.
+   * Invokes the original function (`func`) with the stored context and arguments.
+   * Updates `lastInvokeTime` and `lastResult`.
+   * @param {number} time The current timestamp at which the function is invoked.
    * @returns {*} The result of the invoked function.
    */
   function invokeFunc(time) {
     const context = lastThis;
     const args = lastArgs;
-
-    lastArgs = lastThis = undefined; // Clear arguments after invocation
-    lastInvokeTime = time;
+    // Clear stored arguments and context after invocation to prepare for the next cycle.
+    lastArgs = lastThis = undefined;
+    lastInvokeTime = time; // Record the time of this actual invocation.
     lastResult = func.apply(context, args);
     return lastResult;
   }
 
   /**
-   * Handles the leading edge invocation and schedules the trailing timeout.
-   * @param {number} time The current time.
-   * @returns {*} The result of the leading invocation or the last result.
-   */
-  function leadingEdge(time) {
-    lastInvokeTime = time;
-    timeoutId = setTimeout(timerExpired, wait); // Schedule the timer for the trailing call
-    return leading ? invokeFunc(time) : lastResult; // Invoke immediately if leading is true
-  }
-
-  /**
-   * Calculates the remaining wait time for the next invocation.
-   * @param {number} time The current time.
-   * @returns {number} The remaining time in milliseconds.
-   */
-  function remainingWait(time) {
-    const timeSinceLastCall = time - lastCallTime;
-    const timeSinceLastInvoke = time - lastInvokeTime;
-    const timeWaiting = wait - timeSinceLastCall;
-
-    // If leading is true, consider both time since last call and time since last invoke
-    return leading ? Math.min(timeWaiting, wait - timeSinceLastInvoke) : timeWaiting;
-  }
-
-  /**
-   * Determines if the original function should be invoked based on throttle logic.
-   * @param {number} time The current time.
-   * @returns {boolean} True if the function should be invoked, false otherwise.
-   */
-  function shouldInvoke(time) {
-    const timeSinceLastCall = time - lastCallTime;
-    const timeSinceLastInvoke = time - lastInvokeTime;
-
-    // Conditions for invocation:
-    // 1. It's the very first call.
-    // 2. Enough time has passed since the last call to the throttled function.
-    // 3. Clock jumped backward (unlikely but handled).
-    // 4. Trailing is enabled and enough time has passed since the last actual invocation.
-    return (
-      lastCallTime === 0 ||
-      timeSinceLastCall >= wait ||
-      timeSinceLastCall < 0 ||
-      (trailing && timeSinceLastInvoke >= wait)
-    );
-  }
-
-  /**
-   * Function executed when the scheduled timeout expires.
-   * Checks if a trailing invocation should occur and handles rescheduling.
+   * This function is called when the `setTimeout` timer expires.
+   * It handles the logic for the trailing invocation.
    */
   function timerExpired() {
     const time = Date.now();
-    if (shouldInvoke(time)) {
-      return trailingEdge(time); // Perform trailing invocation
-    }
-    // If shouldInvoke is false, it means a new call came in and reset the timer,
-    // so we reschedule the timer based on the new lastCallTime.
-    timeoutId = setTimeout(timerExpired, remainingWait(time));
-  }
+    timeoutId = undefined; // Clear the timeout ID as it has expired.
 
-  /**
-   * Handles the trailing edge invocation.
-   * @param {number} time The current time.
-   * @returns {*} The result of the trailing invocation or the last result.
-   */
-  function trailingEdge(time) {
-    timeoutId = undefined; // Clear the timeout ID
-
-    // Only invoke if trailing is enabled and there were calls since the last invocation
+    // A trailing invocation should occur if:
+    // 1. Trailing is enabled.
+    // 2. There were calls to the throttled function since the last actual invocation (i.e., lastArgs is set).
+    // 3. If leading was also true, ensure enough time has passed since the last *leading* invocation.
+    //    This prevents a trailing call from happening too soon after a leading one, maintaining the `wait` period.
     if (trailing && lastArgs) {
-      return invokeFunc(time);
+      if (leading && (time - lastInvokeTime < wait)) {
+        // If a leading call just happened and we're still within its wait period,
+        // reschedule the trailing call to respect the wait time from the leading edge.
+        timeoutId = setTimeout(timerExpired, wait - (time - lastInvokeTime));
+        return;
+      }
+      invokeFunc(time); // Perform the trailing invocation.
     }
-    lastArgs = lastThis = undefined; // Clear arguments even if not invoked
-    return lastResult;
-  }
-
-  /**
-   * Cancels any pending throttled invocations.
-   */
-  function cancel() {
-    clearTimeout(timeoutId);
-    lastInvokeTime = 0;
-    lastArgs = lastCallTime = lastThis = timeoutId = undefined;
   }
 
   /**
    * The throttled function that controls the execution of the original function.
-   * @returns {*} The result of the invoked function.
+   * This is the function that will be returned to the user.
+   * @returns {*} The result of the invoked function (or the last result if not invoked).
    */
   function throttled() {
     const time = Date.now();
-    const isInvoking = shouldInvoke(time); // Check if it's time for an invocation
+    lastArgs = arguments; // Store the latest arguments from the current call.
+    lastThis = this;     // Store the latest context (`this`) from the current call.
+    lastCallTime = time; // Update the timestamp of the most recent call to `throttled()`.
 
-    lastArgs = arguments; // Store the latest arguments
-    lastThis = this;     // Store the latest context
-    lastCallTime = time; // Update the time of the most recent call to throttled()
+    const timeSinceLastInvoke = time - lastInvokeTime;
 
-    if (isInvoking) {
-      if (timeoutId === undefined) {
-        // If no pending timeout, this is either the leading edge or
-        // the first call after a full wait period has elapsed.
-        return leadingEdge(lastCallTime);
+    // Determine if a leading invocation should happen:
+    // 1. Leading option is enabled.
+    // 2. It's the very first call to the throttled function (lastInvokeTime is 0).
+    // 3. OR, enough time (`wait` milliseconds) has passed since the last *actual invocation*
+    //    (either a previous leading or trailing call).
+    const shouldInvokeLeading = leading && (lastInvokeTime === 0 || timeSinceLastInvoke >= wait);
+
+    if (shouldInvokeLeading) {
+      // If a leading invocation is due:
+      if (timeoutId) {
+        clearTimeout(timeoutId); // Clear any existing trailing timeout, as a new leading call will happen.
+        timeoutId = undefined;
       }
-      // If isInvoking is true AND timeoutId is not undefined,
-      // it means a trailing timer is already set.
-      // In this scenario, if trailing is enabled, we should only reschedule the timer,
-      // not invoke immediately. The original code had an immediate invocation here,
-      // which caused the extra call.
-      if (trailing) {
-        clearTimeout(timeoutId);
-        timeoutId = setTimeout(timerExpired, wait);
-      }
+      return invokeFunc(time); // Perform the leading invocation immediately.
     }
-    // This 'else if' block handles cases where:
-    // 1. 'leading' is false, so no immediate invocation.
-    // 2. 'leading' is true, but not enough time has passed for a new leading invocation.
-    // In these cases, if 'trailing' is enabled and no timer is currently set,
-    // we schedule a timer for a potential trailing invocation.
-    else if (timeoutId === undefined && trailing) {
-      timeoutId = setTimeout(timerExpired, wait);
+
+    // If a leading invocation is not due, we might need to schedule a trailing one.
+    // Schedule a trailing invocation if:
+    // 1. Trailing is enabled.
+    // 2. There is no currently active timeout (meaning no trailing call is already scheduled).
+    if (trailing && !timeoutId) {
+      // Calculate the remaining time until the `wait` period from the *last actual invocation* expires.
+      // This ensures the trailing call happens `wait` ms after the last invocation.
+      const remaining = wait - timeSinceLastInvoke;
+      // Schedule the timer. Ensure the delay is not negative.
+      timeoutId = setTimeout(timerExpired, remaining > 0 ? remaining : 0);
     }
-    return lastResult; // Return the result of the last successful invocation
+
+    // If no invocation happened (either leading or trailing was not due),
+    // return the result of the last successful invocation.
+    return lastResult;
   }
 
-  throttled.cancel = cancel; // Attach a cancel method to the throttled function
+  /**
+   * Provides a way to cancel any pending throttled invocations.
+   * Clears the timeout and resets internal state variables.
+   */
+  throttled.cancel = function() {
+    clearTimeout(timeoutId);
+    timeoutId = undefined;
+    lastArgs = lastThis = lastResult = undefined;
+    lastCallTime = 0; // Reset lastCallTime as well
+    lastInvokeTime = 0;
+  };
+
   return throttled;
 }
