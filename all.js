@@ -13,33 +13,48 @@ function all(obj) {
   // reconstruct the result object in the correct order.
   const keys = Object.keys(obj);
 
-  // Get all the values from the input object. These values are the promises
-  // (or non-promise values) that Promise.all will operate on.
-  const values = Object.values(obj);
+  // If the input object is empty, immediately resolve with an empty object.
+  // This handles the base case for an empty input.
+  if (keys.length === 0) {
+    return Promise.resolve({});
+  }
 
-  // Use Promise.all on the array of values.
-  // Promise.all will resolve when all promises in the 'values' array resolve,
-  // or reject if any promise in the 'values' array rejects.
-  return Promise.all(values)
-    .then(resolvedValues => {
-      // If Promise.all resolves successfully, we receive an array of
-      // resolved values in the same order as they appeared in the 'values' array.
+  // Return a new Promise that will manage the resolution or rejection
+  // based on the state of the input promises.
+  return new Promise((resolve, reject) => {
+    // Initialize an object to store the resolved values.
+    const results = {};
+    // Keep track of how many promises have completed (resolved or rejected).
+    let completedCount = 0;
+    // The total number of promises to wait for.
+    const totalPromises = keys.length;
 
-      // Now, we need to reconstruct the result object using the original keys
-      // and the resolved values.
-      const result = {};
-      for (let i = 0; i < keys.length; i++) {
-        // Assign the resolved value back to its original key in the result object.
-        result[keys[i]] = resolvedValues[i];
-      }
-      // Return the newly constructed object wrapped in a Promise.
-      return result;
-    })
-    .catch(error => {
-      // If Promise.all rejects, it means one of the input promises rejected.
-      // The catch block will propagate this rejection.
-      // No specific action needed here other than re-throwing or returning
-      // a rejected promise, which Promise.all's catch already handles.
-      throw error;
-    });
+    // Iterate over each key to process its corresponding value (promise or non-promise).
+    for (let i = 0; i < totalPromises; i++) {
+      const key = keys[i];
+      const value = obj[key];
+
+      // Use Promise.resolve() to ensure that even non-promise values are treated
+      // as resolved promises. This allows us to uniformly handle all values.
+      Promise.resolve(value)
+        .then(resolvedValue => {
+          // Store the resolved value in the results object using its original key.
+          results[key] = resolvedValue;
+          // Increment the count of completed promises.
+          completedCount++;
+
+          // If all promises have completed, resolve the main promise with the
+          // collected results.
+          if (completedCount === totalPromises) {
+            resolve(results);
+          }
+        })
+        .catch(error => {
+          // If any promise rejects, immediately reject the main promise
+          // with the reason of the first rejected promise.
+          // This mimics the fail-fast behavior of Promise.all.
+          reject(error);
+        });
+    }
+  });
 }
