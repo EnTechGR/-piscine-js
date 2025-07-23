@@ -45,7 +45,8 @@ function race(promises) {
 /**
  * Takes an array of promises or values and a count number.
  * It should return a Promise that resolves with an array containing the first 'count' resolved values.
- * If the input array is empty or 'count' is 0, it returns a Promise resolving to undefined.
+ * If the input array is empty, it returns a promise resolving to an empty array [].
+ * If 'count' is 0, it returns a promise resolving to undefined.
  * Rejections are ignored for the purpose of counting resolved values.
  *
  * @param {Array<Promise<any>|any>} promises - An array of Promises or values.
@@ -54,7 +55,13 @@ function race(promises) {
  */
 function some(promises, count) {
   // Handle edge cases: empty array or count is 0.
-  if (!promises || promises.length === 0 || count === 0) {
+  if (!promises || promises.length === 0) {
+    // If the promises array is empty, return an empty array as per the test expectation.
+    return Promise.resolve([]);
+  }
+
+  if (count === 0) {
+    // If count is 0, return undefined as per the original instruction.
     return Promise.resolve(undefined);
   }
 
@@ -76,7 +83,7 @@ function some(promises, count) {
     // or if no promises are actually going to be processed (e.g., all reject),
     // we need to ensure the promise eventually resolves.
     if (targetCount === 0) {
-        return resolve(undefined);
+        return resolve(undefined); // This case should be covered by count === 0 check above, but as a safeguard.
     }
 
     // Iterate over each promise in the input array.
