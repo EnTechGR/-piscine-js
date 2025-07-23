@@ -45,6 +45,8 @@ function race(promises) {
 /**
  * Takes an array of promises or values and a count number.
  * It should return a Promise that resolves with an array containing the first 'count' resolved values.
+ * "First 'count' resolved values" means the values from the first 'count' promises that resolve,
+ * where the order in the output array is preserved based on their original index in the input array.
  * If the input array is empty or 'count' is 0 or less, it returns a promise resolving to an empty array [].
  * Rejections are ignored for the purpose of counting resolved values.
  *
@@ -54,56 +56,54 @@ function race(promises) {
  */
 function some(promises, count) {
   // Handle edge cases: empty array or count is 0 or less.
-  // Both test #6 and test #7 expect an empty array in these scenarios.
   if (!promises || promises.length === 0 || count <= 0) {
     return Promise.resolve([]);
   }
 
   // Ensure count is a positive integer.
-  // We've already handled count <= 0, so now we only need to check for non-integers.
   if (!Number.isInteger(count)) {
     return Promise.reject(new TypeError("Count must be an integer."));
   }
 
   return new Promise((resolve, reject) => {
-    const resolvedValues = [];
-    let settledCount = 0; // To track how many promises have settled (resolved or rejected)
     const totalPromises = promises.length;
+    // Stores objects like { value: any, originalIndex: number } for successfully resolved promises.
+    const collectedResolved = [];
+    // Tracks the total number of promises that have either resolved or rejected.
+    let settledPromisesCount = 0;
 
-    // The number of resolved values we are aiming to collect.
-    // It's the minimum of the requested count and the total number of available promises.
-    const targetCount = Math.min(count, totalPromises);
-
-    // Iterate over each promise in the input array.
-    promises.forEach((p) => {
-      // Ensure each item is a promise, resolving direct values.
-      Promise.resolve(p)
+    // Iterate over all promises to initiate their execution.
+    promises.forEach((p, originalIndex) => {
+      Promise.resolve(p) // Ensure 'p' is treated as a promise
         .then(value => {
-          // If we haven't collected enough resolved values yet, add this one.
-          if (resolvedValues.length < targetCount) {
-            resolvedValues.push(value);
+          // Only add to collectedResolved if we still need more resolved values.
+          // This ensures we don't collect more than 'count' values.
+          if (collectedResolved.length < count) {
+            collectedResolved.push({ value, originalIndex });
           }
+          settledPromisesCount++; // Increment total settled count
 
-          // Increment the count of promises that have settled (resolved or rejected).
-          settledCount++;
-
-          // If we have collected the target number of resolved values,
-          // or if all promises have settled (regardless of resolution/rejection),
-          // resolve the main promise with the collected values.
-          if (resolvedValues.length === targetCount || settledCount === totalPromises) {
-            resolve(resolvedValues);
+          // Check if we can resolve the main promise:
+          // 1. We have collected the required 'count' of resolved values.
+          // 2. All input promises have settled (important for cases where less than 'count' promises resolve).
+          if (collectedResolved.length === count || settledPromisesCount === totalPromises) {
+            // Sort the collected resolved values by their original index to preserve the order
+            collectedResolved.sort((a, b) => a.originalIndex - b.originalIndex);
+            // Extract just the values to form the final result array
+            const finalResult = collectedResolved.map(item => item.value);
+            resolve(finalResult);
           }
         })
         .catch(() => {
-          // Ignore rejections for the purpose of collecting 'count' resolved values.
-          // Just increment the settled count.
-          settledCount++;
+          // Rejections are ignored for the purpose of collecting resolved values,
+          // but they still count towards the total number of settled promises.
+          settledPromisesCount++;
 
-          // If all promises have settled (either resolved or rejected)
-          // and we haven't reached the targetCount of resolved values,
-          // resolve with whatever we have collected so far.
-          if (settledCount === totalPromises) {
-            resolve(resolvedValues);
+          // If all promises have settled, resolve with whatever resolved values we have collected.
+          if (settledPromisesCount === totalPromises) {
+            collectedResolved.sort((a, b) => a.originalIndex - b.originalIndex);
+            const finalResult = collectedResolved.map(item => item.value);
+            resolve(finalResult);
           }
         });
     });
