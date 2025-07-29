@@ -1,10 +1,6 @@
 import http from 'http'
 import fs from 'fs'
 import path from 'path'
-import { fileURLToPath } from 'url'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
 
 const PORT = 5000
 const AUTH_USERS = {
@@ -34,7 +30,6 @@ const server = http.createServer((req, res) => {
       return
     }
 
-    // Handle body
     let body = ''
     req.on('data', chunk => {
       body += chunk
@@ -43,7 +38,9 @@ const server = http.createServer((req, res) => {
       try {
         const data = JSON.parse(body)
         const guestName = decodeURIComponent(req.url.slice(1))
-        const filePath = path.join(__dirname, 'guests', `${guestName}.json`)
+
+        // ✅ Save in ./guests relative to cwd (matches tests)
+        const filePath = path.join(process.cwd(), 'guests', `${guestName}.json`)
 
         fs.mkdirSync(path.dirname(filePath), { recursive: true })
         fs.writeFileSync(filePath, JSON.stringify(data))
