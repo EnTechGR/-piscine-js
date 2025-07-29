@@ -107,17 +107,15 @@ async function main() {
     });
 
     // Prepare the formatted list for writing to the file.
-    let vipListContent = "";
-    if (vipGuests.length > 0) {
-      vipGuests.forEach((guest, index) => {
-        vipListContent += `${index + 1}. ${guest.lastName} ${guest.firstName}\n`;
-      });
-    }
-    // If vipGuests.length is 0, vipListContent remains an empty string,
-    // which correctly matches the test's expectation of an empty file.
+    // Create an array of formatted lines and then join them with '\n'.
+    // This ensures no trailing newline if there are guests.
+    const formattedLines = vipGuests.map((guest, index) =>
+      `${index + 1}. ${guest.lastName} ${guest.firstName}`
+    );
+
+    const vipListContent = formattedLines.join('\n');
 
     // Write the formatted VIP list to the output file.
-    // .trim() is removed here, as an empty vipListContent should result in an empty file.
     await writeFile(outputFileName, vipListContent, 'utf8');
     console.log(`Successfully saved the VIP guest list to "${outputFileName}"`);
 
