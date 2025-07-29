@@ -12,7 +12,8 @@
  * list to a file named 'vip.txt'.
  *
  * The output in 'vip.txt' will be formatted as "Number. Lastname Firstname",
- * with one guest per line, in ascending alphabetic order.
+ * with one guest per line, in ascending alphabetic order. If no VIP
+ * guests are found, the 'vip.txt' file will be empty.
  */
 
 // Import the 'fs/promises' module for asynchronous file system operations.
@@ -111,12 +112,13 @@ async function main() {
       vipGuests.forEach((guest, index) => {
         vipListContent += `${index + 1}. ${guest.lastName} ${guest.firstName}\n`;
       });
-    } else {
-      vipListContent = "No VIP guests found.\n"; // Or an empty string if the file should be truly empty for no guests.
     }
+    // If vipGuests.length is 0, vipListContent remains an empty string,
+    // which correctly matches the test's expectation of an empty file.
 
     // Write the formatted VIP list to the output file.
-    await writeFile(outputFileName, vipListContent.trim(), 'utf8'); // .trim() removes trailing newline if only one guest
+    // .trim() is removed here, as an empty vipListContent should result in an empty file.
+    await writeFile(outputFileName, vipListContent, 'utf8');
     console.log(`Successfully saved the VIP guest list to "${outputFileName}"`);
 
   } catch (error) {
