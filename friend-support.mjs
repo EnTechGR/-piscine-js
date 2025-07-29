@@ -20,7 +20,7 @@
  * - Response body for 500: { "error": "server failed" }
  *
  * Guest JSON files are expected to be in a 'guests' subdirectory relative
- * to where this script is run, OR in a directory specified by a
+ * to the process's current working directory, OR in a directory specified by a
  * command-line argument. The filename should match the guest's name
  * from the URL path, e.g., '/Elis_Galindo' maps to 'guests/Elis_Galindo.json'.
  */
@@ -38,16 +38,19 @@ import {
 // Define the port the server will listen on.
 const PORT = 5000;
 
-// Resolve __dirname equivalent for ES Modules.
-// This allows us to construct a path relative to the current script file.
+// Resolve __filename and __dirname for ES Modules.
 const __filename = fileURLToPath(
   import.meta.url
 );
 const __dirname = path.dirname(__filename);
 
 // Determine the directory where guest JSON files are expected to be located.
-// It checks for a command-line argument first.
-const GUESTS_DIR = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, 'guests');
+// If a command-line argument (process.argv[2]) is provided, use it directly
+// as the base directory. This allows the test environment to pass the correct path.
+// Otherwise, default to 'guests' subdirectory relative to the process's
+// current working directory (process.cwd()). This is crucial for tests
+// that create files relative to their execution context.
+const GUESTS_DIR = process.argv[2] ? process.argv[2] : path.join(process.cwd(), 'guests');
 
 
 /**
