@@ -71,9 +71,9 @@ const __dirname = path.dirname(__filename);
 // Determine the directory where guest JSON files are expected to be located.
 // If a command-line argument (process.argv[2]) is provided, use it directly
 // as the base directory. This allows the test environment to pass the correct path.
-// Otherwise, default to 'guests' subdirectory relative to the process's
-// current working directory (process.cwd()).
-const GUESTS_DIR = process.argv[2] ? process.argv[2] : path.join(process.cwd(), 'guests');
+// Otherwise, default to 'guests' subdirectory relative to the server script's own directory (__dirname).
+const GUESTS_DIR = process.argv[2] ? process.argv[2] : path.join(__dirname, 'guests');
+
 
 /**
  * Authenticates a Basic Access Authentication header.
