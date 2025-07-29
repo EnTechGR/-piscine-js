@@ -20,7 +20,8 @@
  * - Response body for 500: { "error": "server failed" }
  *
  * Guest JSON files are expected to be in a 'guests' subdirectory relative
- * to where this script is run. The filename should match the guest's name
+ * to where this script is run, OR in a directory specified by a
+ * command-line argument. The filename should match the guest's name
  * from the URL path, e.g., '/Elis_Galindo' maps to 'guests/Elis_Galindo.json'.
  */
 
@@ -44,9 +45,10 @@ const __filename = fileURLToPath(
 );
 const __dirname = path.dirname(__filename);
 
-// Define the directory where guest JSON files are expected to be located.
-// This assumes a 'guests' folder exists in the same directory as this script.
-const GUESTS_DIR = path.join(__dirname, 'guests');
+// Determine the directory where guest JSON files are expected to be located.
+// It checks for a command-line argument first.
+const GUESTS_DIR = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname, 'guests');
+
 
 /**
  * Creates the HTTP server and defines its request handling logic.
