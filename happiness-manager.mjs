@@ -93,40 +93,42 @@ async function main() {
     let countedOmnivore = false;
 
     for (const f of foodList) {
-      switch (f.toLowerCase()) {
-        case 'veggies':
-        case 'vegan':
-        case 'vegetarian':
-        case 'vegetables':
-          if (!countedVeggie) {
-            veggiesCount++;
-            countedVeggie = true;
-          }
-          break;
-        case 'carnivore':
-          if (!countedCarnivore) {
-            carnivoresCount++;
-            countedCarnivore = true;
-          }
-          break;
-        case 'fish lover':
-        case 'fish':
-          if (!countedFishLover) {
-            fishLoversCount++;
-            countedFishLover = true;
-          }
-          break;
-        case 'omnivore':
-        case 'everything':
-          if (!countedOmnivore) {
-            omnivoresCount++;
-            countedOmnivore = true;
-          }
-          break;
-        default:
-          // ignore unknown food
-      }
+        switch (f.toLowerCase()) {
+            case 'veggies':
+            case 'veggie':         // ✅ Added to handle "veggie"
+            case 'vegan':
+            case 'vegetarian':
+            case 'vegetables':
+            if (!countedVeggie) {
+                veggiesCount++;
+                countedVeggie = true;
+            }
+            break;
+            case 'carnivore':
+            if (!countedCarnivore) {
+                carnivoresCount++;
+                countedCarnivore = true;
+            }
+            break;
+            case 'fish lover':
+            case 'fish':
+            if (!countedFishLover) {
+                fishLoversCount++;
+                countedFishLover = true;
+            }
+            break;
+            case 'omnivore':
+            case 'everything':
+            if (!countedOmnivore) {
+                omnivoresCount++;
+                countedOmnivore = true;
+            }
+            break;
+            default:
+            // ignore unknown food
+        }
     }
+
   }
 
   // Build shopping list
