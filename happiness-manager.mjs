@@ -103,26 +103,27 @@ async function main() {
     const foodList = Array.isArray(food) ? food : (typeof food === 'string' ? [food] : []);
 
     for (const f of foodList) {
-      switch (f.toLowerCase()) {
-        case 'veggies':
-        case 'vegan':
-        case 'vegetarian':
-        case 'vegetables':
-          veggiesCount++;
-          break;
-        case 'carnivore':
-          carnivoresCount++;
-          break;
-        case 'fish lover':
-        case 'fish':
-          fishLoversCount++;
-          break;
-        case 'omnivore':
-          omnivoresCount++;
-          break;
-        default:
-          // ignore unknown food
-      }
+        switch (f.toLowerCase()) {
+            case 'veggies':
+            case 'vegan':
+            case 'vegetarian':
+            case 'vegetables':
+            veggiesCount++;
+            break;
+            case 'carnivore':
+            carnivoresCount++;
+            break;
+            case 'fish lover':
+            case 'fish':
+            fishLoversCount++;
+            break;
+            case 'omnivore':
+            case 'everything':   // <-- added here
+            omnivoresCount++;
+            break;
+            default:
+            // ignore unknown food
+        }
     }
   }
 
