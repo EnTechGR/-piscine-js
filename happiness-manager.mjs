@@ -150,9 +150,9 @@ async function main() {
     const factor = roundUpDiv(veggiesTotal, 3);
     shoppingList['eggplants'] = factor;
     shoppingList['courgettes'] = factor;
-    shoppingList['mushrooms'] = 3 * factor;
     shoppingList['hummus'] = factor;
-  }
+    shoppingList['mushrooms'] = veggiesTotal;  // mushrooms = number of VIPs directly
+    }
   if (carnivoresCount > 0) {
     shoppingList['burgers'] = carnivoresCount;
   }
