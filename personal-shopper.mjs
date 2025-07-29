@@ -57,26 +57,28 @@ switch (cmd) {
 
   case 'rm': {
     if (!elem) {
-      console.error('No elem specified.')
-      break
+        console.error('No elem specified.')
+        break
     }
     const list = await readList()
-    if (!(elem in list)) break
-    if (qtyArg === undefined) {
-      delete list[elem]
-    } else if (qty === null) {
-      console.error('Unexpected request: nothing has been removed.')
-    } else if (qty < 0) {
-      // behave as add
-      list[elem] = (list[elem] || 0) + Math.abs(qty)
-    } else {
-      const newVal = (list[elem] || 0) - qty
-      if (newVal <= 0) delete list[elem]
-      else list[elem] = newVal
-    }
+        if (qtyArg === undefined) {
+            // remove entire entry
+            if (elem in list) delete list[elem]
+        } else if (qty === null) {
+            console.error('Unexpected request: nothing has been removed.')
+        } else if (qty < 0) {
+            // behave as add, create if missing
+            list[elem] = (list[elem] || 0) + Math.abs(qty)
+        } else {
+            // qty >= 0
+            if (!(elem in list)) break
+            const newVal = list[elem] - qty
+            if (newVal <= 0) delete list[elem]
+            else list[elem] = newVal
+        }
     await saveList(list)
     break
-  }
+    }
 
   case 'ls':
   case undefined: {
