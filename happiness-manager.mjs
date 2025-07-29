@@ -31,7 +31,6 @@ async function main() {
       const content = await fs.readFile(path.join(guestDir, file), 'utf8');
       const guest = JSON.parse(content);
 
-      // Consider only guests answering 'yes' (case insensitive)
       if (typeof guest.answer === 'string' && guest.answer.trim().toLowerCase() === 'yes') {
         guests.push(guest);
       }
@@ -45,26 +44,13 @@ async function main() {
     process.exit(0);
   }
 
-  // Aggregate counts
-  // Drinks:
-  // iced-tea-bottles: 1 pack / 6 VIPs
-  // sparkling-water-bottles, water-bottles, soft-bottles: 1 bottle / 4 VIPs each
-
-  // Food:
-  // eggplants, mushrooms, hummus, courgettes: 1 each / 3 VIPs in veggies+vegans categories
-  // burgers: 1 per carnivore VIP
-  // sardines: 1 per fish lover VIP
-  // kebabs: 1 per omnivore VIP
-
-  // Bonus: potatoes 1 per person (all categories)
-
-  // Count preferences
+  // Counters
   let icedTeaCount = 0;
   let sparklingWaterCount = 0;
   let waterCount = 0;
   let softCount = 0;
 
-  let veggiesCount = 0; // sum of veggies + vegans
+  let veggiesCount = 0;
   let carnivoresCount = 0;
   let fishLoversCount = 0;
   let omnivoresCount = 0;
@@ -73,9 +59,10 @@ async function main() {
     const drinks = g.drink || [];
     const food = g.food || [];
 
-    // drinks may be string or array
     const drinkList = Array.isArray(drinks) ? drinks : (typeof drinks === 'string' ? [drinks] : []);
+    const foodList = Array.isArray(food) ? food : (typeof food === 'string' ? [food] : []);
 
+    // Count drinks normally
     for (const d of drinkList) {
       switch (d.toLowerCase()) {
         case 'iced tea':
@@ -99,38 +86,53 @@ async function main() {
       }
     }
 
-    // food may be string or array
-    const foodList = Array.isArray(food) ? food : (typeof food === 'string' ? [food] : []);
+    // Flags to avoid counting a guest multiple times per food category
+    let countedVeggie = false;
+    let countedCarnivore = false;
+    let countedFishLover = false;
+    let countedOmnivore = false;
 
     for (const f of foodList) {
-        switch (f.toLowerCase()) {
-            case 'veggies':
-            case 'vegan':
-            case 'vegetarian':
-            case 'vegetables':
+      switch (f.toLowerCase()) {
+        case 'veggies':
+        case 'vegan':
+        case 'vegetarian':
+        case 'vegetables':
+          if (!countedVeggie) {
             veggiesCount++;
-            break;
-            case 'carnivore':
+            countedVeggie = true;
+          }
+          break;
+        case 'carnivore':
+          if (!countedCarnivore) {
             carnivoresCount++;
-            break;
-            case 'fish lover':
-            case 'fish':
+            countedCarnivore = true;
+          }
+          break;
+        case 'fish lover':
+        case 'fish':
+          if (!countedFishLover) {
             fishLoversCount++;
-            break;
-            case 'omnivore':
-            case 'everything':   // <-- added here
+            countedFishLover = true;
+          }
+          break;
+        case 'omnivore':
+        case 'everything':
+          if (!countedOmnivore) {
             omnivoresCount++;
-            break;
-            default:
-            // ignore unknown food
-        }
+            countedOmnivore = true;
+          }
+          break;
+        default:
+          // ignore unknown food
+      }
     }
   }
 
-  // Calculate bottles and items quantities according to rules
+  // Build shopping list
   const shoppingList = {};
 
-  // Drinks:
+  // Drinks
   if (icedTeaCount > 0) {
     shoppingList['iced-tea-bottles'] = roundUpDiv(icedTeaCount, 6);
   }
@@ -144,15 +146,14 @@ async function main() {
     shoppingList['soft-bottles'] = roundUpDiv(softCount, 4);
   }
 
-  // Food:
-  const veggiesTotal = veggiesCount;
-  if (veggiesTotal > 0) {
-    const factor = roundUpDiv(veggiesTotal, 3);
+  // Food
+  if (veggiesCount > 0) {
+    const factor = roundUpDiv(veggiesCount, 3);
     shoppingList['eggplants'] = factor;
     shoppingList['courgettes'] = factor;
     shoppingList['hummus'] = factor;
-    shoppingList['mushrooms'] = veggiesTotal;  // mushrooms = number of VIPs directly
-    }
+    shoppingList['mushrooms'] = veggiesCount; // directly number of veggie VIPs
+  }
   if (carnivoresCount > 0) {
     shoppingList['burgers'] = carnivoresCount;
   }
@@ -163,22 +164,19 @@ async function main() {
     shoppingList['kebabs'] = omnivoresCount;
   }
 
-  // Bonus: 1 potato per person (VIP)
+  // Potatoes for all VIPs
   shoppingList['potatoes'] = guests.length;
 
-  // Read existing shopping list file if exists
+  // Merge with existing file
   let existing = {};
   try {
     const existingRaw = await fs.readFile(shoppingListFile, 'utf8');
     existing = JSON.parse(existingRaw);
   } catch {
-    // File does not exist or invalid, will create new
+    // ignore if not exists or invalid
   }
 
-  // Merge new data, replacing existing keys with new values
-  const merged = {...existing, ...shoppingList};
-
-  // Write updated JSON to file
+  const merged = { ...existing, ...shoppingList };
   await fs.writeFile(shoppingListFile, JSON.stringify(merged, null, 2), 'utf8');
 }
 
