@@ -2,20 +2,16 @@
 import { createServer } from 'node:http';
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url'; // Import for __dirname equivalent
-import path from 'node:path'; // Import for path.join
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
 
-// Resolve __filename and __dirname for ES Modules.
+// Resolve __filename and __dirname for ES Modules. (Not strictly needed for GUESTS_DIR, but good practice)
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = 5000;
 
-// Determine the directory where guest JSON files are expected to be located.
-// If a command-line argument (process.argv[2]) is provided, use it directly
-// as the base directory. This allows the test environment to pass the correct path.
-// Otherwise, default to 'guests' subdirectory relative to the process's
-// current working directory (process.cwd()).
+// This line is now crucial: process.argv[2] will be the tmpPath from the test runner.
 const GUESTS_DIR = process.argv[2] ? process.argv[2] : path.join(process.cwd(), 'guests');
 
 const AUTHORIZED_USERS = {
@@ -54,7 +50,7 @@ const server = createServer(async (req, res) => {
 
     req.on('end', async () => {
       try {
-        const guestName = req.url ? req.url.slice(1) : ''; // Remove leading '/'
+        const guestName = req.url ? req.url.slice(1) : '';
 
         if (!guestName) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -62,7 +58,7 @@ const server = createServer(async (req, res) => {
           return;
         }
 
-        // Ensure the guests directory exists
+        // Ensure the guests directory exists within the GUESTS_DIR specified by the test
         await mkdir(GUESTS_DIR, { recursive: true });
 
         const filePath = join(GUESTS_DIR, `${guestName}.json`);
@@ -86,5 +82,6 @@ const server = createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
+  // This message will now show the correct directory being used by the server
   console.log(`Guest files will be managed in: ${GUESTS_DIR}`);
 });
