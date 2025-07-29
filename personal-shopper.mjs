@@ -43,7 +43,7 @@ switch (cmd) {
     let n = qty
     if (qty === null) n = 1
     if (n < 0) {
-      // behave as rm
+      // behave as rm (subtract)
       const current = list[elem] || 0
       const newVal = current + n
       if (newVal <= 0) delete list[elem]
@@ -80,8 +80,7 @@ switch (cmd) {
     break
   }
 
-  case 'ls':
-  case undefined: {
+  case 'ls': {
     const list = await readList()
     const keys = Object.keys(list)
     if (keys.length === 0) {
@@ -92,6 +91,7 @@ switch (cmd) {
     break
   }
 
+  case undefined:
   case 'help':
   default:
     printHelp()
