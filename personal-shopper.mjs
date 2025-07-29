@@ -85,7 +85,7 @@ switch (cmd) {
     const list = await readList()
     const keys = Object.keys(list)
     if (keys.length === 0) {
-      console.log('Empty list..')
+      console.log('Empty list.')
     } else {
       keys.forEach(k => console.log(`- ${k} (${list[k]})`))
     }
