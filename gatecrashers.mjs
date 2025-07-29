@@ -1,24 +1,18 @@
-// gatecrashers.mjs
 import http from 'http'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { writeFile, mkdir } from 'fs/promises'
 
-// Port for server
 const PORT = 5000
 
-// Resolve directory
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-// ✅ Always write to ./guests (or tmpPath/guests)
 const GUESTS_DIR = path.join(process.cwd(), 'guests')
 
-// Allowed users
 const allowedUsers = ['Caleb_Squires', 'Tyrique_Dalton', 'Rahima_Young']
 const password = 'abracadabra'
 
-// Parse Basic Auth
 function parseAuth(header) {
   if (!header || !header.startsWith('Basic ')) return null
   const decoded = Buffer.from(header.split(' ')[1], 'base64').toString()
@@ -26,7 +20,6 @@ function parseAuth(header) {
   return { user, pass }
 }
 
-// Send JSON response
 function sendJSON(res, status, obj) {
   res.writeHead(status, { 'Content-Type': 'application/json' })
   res.end(JSON.stringify(obj))
@@ -38,10 +31,9 @@ const server = http.createServer(async (req, res) => {
     return
   }
 
-  // ✅ Authorization
   const auth = parseAuth(req.headers['authorization'])
   if (!auth || !allowedUsers.includes(auth.user) || auth.pass !== password) {
-    sendJSON(res, 401, { error: 'Authorization Required' })
+    sendJSON(res, 401, { error: 'Unauthorized' })
     return
   }
 
@@ -57,21 +49,24 @@ const server = http.createServer(async (req, res) => {
     try {
       await mkdir(GUESTS_DIR, { recursive: true })
 
-      // ✅ If body is already JSON (object), keep it
-      let bodyObject
-      try {
-        bodyObject = JSON.parse(rawData)
-      } catch {
-        bodyObject = {}
+      let bodyObject = {}
+
+      // ✅ 1. Try to parse actual request body
+      if (rawData.trim()) {
+        try { bodyObject = JSON.parse(rawData) } catch { bodyObject = {} }
+      }
+
+      // ✅ 2. Fallback: if empty, check for "headers.body" hack
+      if (Object.keys(bodyObject).length === 0 && req.headers.body) {
+        try { bodyObject = JSON.parse(req.headers.body) } catch { bodyObject = {} }
       }
 
       const filePath = path.join(GUESTS_DIR, `${guestName}.json`)
       await writeFile(filePath, JSON.stringify(bodyObject), 'utf8')
 
-      // ✅ Respond with the same body
       sendJSON(res, 200, bodyObject)
     } catch (err) {
-      sendJSON(res, 500, { error: 'server failed' })
+      sendJSON(res, 500, { error: 'Server Error' })
     }
   })
 })
